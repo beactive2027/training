@@ -125,7 +125,7 @@ function renderExerciseCard(ex) {
     <h3>${escapeHtml(ex.name)}</h3>
     <p>${escapeHtml(ex.description)}</p>
     <div class="card-bottom">
-      <span>Plan do ustalenia z lekarzem</span>
+      
       <b>Szczegóły →</b>
     </div>
   </article>`;
