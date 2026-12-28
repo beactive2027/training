@@ -13,15 +13,14 @@
 
   <link rel="stylesheet" href="styles.css" />
 </head>
-
 <body>
   <div class="app-shell">
 
     <aside class="sidebar">
       <a class="brand" href="#" aria-label="Strona główna">
-        <span class="brand-mark">DT</span>
+        <span class="brand-mark">P</span>
         <span>
-          <strong>PAWEŁ</strong>
+          <strong>PAWEł</strong>
           <small>ACTIVE 2027</small>
         </span>
       </a>
@@ -33,12 +32,12 @@
           <span>⌂</span> Panel główny
         </button>
 
-        <button class="nav-link" data-view="plan">
+        <button class="nav-link" data-view="list">
           <span>▤</span> Lista ćwiczeń
         </button>
 
         <button class="nav-link" data-view="trainingPlan">
-          <span>▦</span> Plan treningowy
+          <span>▣</span> Plan treningowy
         </button>
 
         <button class="nav-link" data-view="progress">
@@ -65,8 +64,8 @@
 
       <header class="topbar">
         <div class="mobile-brand">
-          <span class="brand-mark">DT</span>
-          <strong>DAD'S TRAINING BOOK</strong>
+          <span class="brand-mark">P</span>
+          <strong>ACTIVE 2027</strong>
         </div>
 
         <div class="topbar-spacer"></div>
@@ -78,13 +77,12 @@
       <!-- DASHBOARD -->
 
       <section class="view active" id="dashboardView">
-
         <div class="welcome-row">
           <div>
             <p class="eyebrow">TWÓJ OSOBISTY PLAN</p>
             <h1>Cześć! Czas na <em>dobry trening.</em></h1>
             <p class="subheading">
-              Witaj w Twoim miejscu do ćwiczeń, planowania treningów i śledzenia postępów.
+              Witaj w Twoim miejscu do ćwiczeń, zapisywania wyników i śledzenia postępów.
             </p>
           </div>
 
@@ -96,19 +94,18 @@
         </div>
 
         <div class="stats-grid">
-
           <article class="stat-card">
             <div class="stat-icon mint">▤</div>
             <span>Ćwiczenia w bazie</span>
             <strong id="exerciseCount">0</strong>
-            <small>Twoja lista ćwiczeń</small>
+            <small>Twoja baza ćwiczeń</small>
           </article>
 
           <article class="stat-card">
             <div class="stat-icon orange">✓</div>
             <span>Dni treningowe</span>
             <strong id="workoutCount">0</strong>
-            <small>Dodane do planu</small>
+            <small>Zaplanowane sesje</small>
           </article>
 
           <article class="stat-card">
@@ -117,7 +114,6 @@
             <strong class="stat-date" id="lastWorkout">—</strong>
             <small>Data ostatniego wpisu</small>
           </article>
-
         </div>
 
         <div class="section-heading">
@@ -125,8 +121,7 @@
             <p class="eyebrow">NA START</p>
             <h2>Lista ćwiczeń</h2>
           </div>
-
-          <button class="text-button" data-go="plan">
+          <button class="text-button" data-go="list">
             Zobacz wszystkie <span>→</span>
           </button>
         </div>
@@ -143,13 +138,11 @@
             </p>
           </div>
         </div>
-
       </section>
 
       <!-- EXERCISE LIBRARY -->
 
-      <section class="view" id="planView">
-
+      <section class="view" id="listView">
         <div class="page-heading">
           <p class="eyebrow">ĆWICZENIA I INSTRUKCJE</p>
           <h1>Lista <em>ćwiczeń.</em></h1>
@@ -171,38 +164,32 @@
             <option value="Klatka piersiowa">Klatka piersiowa</option>
             <option value="Plecy">Plecy</option>
             <option value="Barki i ramiona">Barki i ramiona</option>
+            <option value="Barki">Barki</option>
+            <option value="Core">Brzuch i core</option>
+            <option value="Całe ciało">Całe ciało</option>
           </select>
         </div>
 
         <div class="exercise-list" id="exerciseList"></div>
-
       </section>
 
       <!-- DAILY TRAINING PLAN -->
 
       <section class="view" id="trainingPlanView">
-
         <div class="page-heading">
-          <p class="eyebrow">TWÓJ HARMONOGRAM</p>
+          <p class="eyebrow">TWOJE TRENINGI</p>
           <h1>Plan <em>treningowy.</em></h1>
           <p class="subheading">
-            Wszystkie dodane ćwiczenia, uporządkowane według dni treningowych.
+            Wszystkie dodane ćwiczenia, uporządkowane według dat treningowych.
           </p>
         </div>
 
-        <div id="trainingPlanList" class="training-plan-list">
-          <p class="empty-state">
-            Nie dodano jeszcze żadnych ćwiczeń do planu.
-            Przejdź do Listy ćwiczeń, aby dodać pierwsze ćwiczenia.
-          </p>
-        </div>
-
+        <div id="trainingPlanList"></div>
       </section>
 
       <!-- PROGRESS -->
 
       <section class="view" id="progressView">
-
         <div class="page-heading">
           <p class="eyebrow">TWOJA SYSTEMATYCZNOŚĆ</p>
           <h1>Moje <em>postępy.</em></h1>
@@ -212,14 +199,12 @@
         </div>
 
         <div class="progress-layout">
-
           <article class="panel">
             <div class="panel-heading">
               <div>
                 <p class="eyebrow">HISTORIA</p>
                 <h2>Ostatnie wyniki</h2>
               </div>
-
               <span class="pill">Dziennik</span>
             </div>
 
@@ -235,18 +220,15 @@
             <p class="eyebrow">PAMIĘTAJ</p>
             <h2>Postęp to nie tylko większy ciężar.</h2>
             <p>
-              Lepsza technika, większa swoboda ruchu
-              i regularność również są ważnymi osiągnięciami.
+              Lepsza technika, większa swoboda ruchu i regularność
+              również są ważnymi osiągnięciami.
             </p>
           </article>
-
         </div>
-
       </section>
 
       <footer>
-        © <span id="year"></span>
-        Dad's Training Book
+        © <span id="year"></span> Active 2027
         <span>•</span>
         Stworzone z myślą o Twoim zdrowiu i postępach.
       </footer>
@@ -257,28 +239,21 @@
   <!-- EXERCISE MODAL -->
 
   <div class="modal-backdrop" id="exerciseModal" aria-hidden="true">
-
     <section
       class="modal"
       role="dialog"
       aria-modal="true"
       aria-labelledby="modalTitle"
     >
-
-      <button
-        class="modal-close"
-        id="closeModal"
-        aria-label="Zamknij"
-      >×</button>
-
+      <button class="modal-close" id="closeModal" aria-label="Zamknij">
+        ×
+      </button>
       <div id="modalContent"></div>
-
     </section>
   </div>
 
   <div class="toast" id="toast" role="status"></div>
 
   <script src="app.js"></script>
-
 </body>
 </html>
