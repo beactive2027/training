@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#101a18" />
+  <title>Dad's Training Book</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <a class="brand" href="#" aria-label="Strona główna">
+        <span class="brand-mark">DT</span>
+        <span><strong>DAD'S</strong><small>TRAINING BOOK</small></span>
+      </a>
+      <div class="side-label">MENU</div>
+      <nav>
+        <button class="nav-link active" data-view="dashboard"><span>⌂</span> Panel główny</button>
+        <button class="nav-link" data-view="plan"><span>▤</span> Plan treningowy</button>
+        <button class="nav-link" data-view="progress"><span>↗</span> Moje postępy</button>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="sync-card">
+          <span class="sync-dot" id="syncDot"></span>
+          <div><strong id="syncTitle">Tryb lokalny</strong><small id="syncText">Skonfiguruj synchronizację</small></div>
+        </div>
+        <p class="sidebar-note">Małe kroki. Regularny ruch. Duży postęp.</p>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div class="mobile-brand"><span class="brand-mark">DT</span><strong>DAD'S TRAINING BOOK</strong></div>
+        <div class="topbar-spacer"></div>
+        <span class="today" id="todayLabel"></span>
+        <button class="avatar" title="Profil">T</button>
+      </header>
+
+      <section class="view active" id="dashboardView">
+        <div class="welcome-row">
+          <div><p class="eyebrow">TWÓJ OSOBISTY PLAN</p><h1>Cześć! Czas na <em>dobry trening.</em></h1><p class="subheading">Witaj w Twoim miejscu do ćwiczeń, zapisywania wyników i śledzenia postępów.</p></div>
+          <div class="welcome-art"><div class="art-ring"></div><span>✦</span><b>01</b></div>
+        </div>
+        <div class="stats-grid">
+          <article class="stat-card"><div class="stat-icon mint">▤</div><span>Ćwiczenia w planie</span><strong id="exerciseCount">0</strong><small>Twoja baza ćwiczeń</small></article>
+          <article class="stat-card"><div class="stat-icon orange">✓</div><span>Zapisane treningi</span><strong id="workoutCount">0</strong><small>Wykonane sesje</small></article>
+          <article class="stat-card"><div class="stat-icon blue">↗</div><span>Ostatni trening</span><strong class="stat-date" id="lastWorkout">—</strong><small>Data ostatniego wpisu</small></article>
+        </div>
+        <div class="section-heading"><div><p class="eyebrow">NA START</p><h2>Twój plan treningowy</h2></div><button class="text-button" data-go="plan">Zobacz wszystkie <span>→</span></button></div>
+        <div class="workout-grid" id="dashboardExercises"></div>
+        <div class="tip-banner"><div class="tip-icon">✦</div><div><strong>Wskazówka dnia</strong><p>Skup się na spokojnym, kontrolowanym ruchu. Technika jest ważniejsza niż ciężar.</p></div></div>
+      </section>
+
+      <section class="view" id="planView">
+        <div class="page-heading"><p class="eyebrow">ĆWICZENIA I INSTRUKCJE</p><h1>Plan <em>treningowy.</em></h1><p class="subheading">Wybierz ćwiczenie, obejrzyj demonstrację i zapisz swój wynik.</p></div>
+        <div class="filters"><input id="exerciseSearch" type="search" placeholder="Szukaj ćwiczenia..." /><select id="categoryFilter"><option value="all">Wszystkie partie</option><option value="Nogi">Nogi</option><option value="Klatka piersiowa">Klatka piersiowa</option><option value="Plecy">Plecy</option><option value="Barki">Barki</option><option value="Core">Brzuch i core</option><option value="Całe ciało">Całe ciało</option></select></div>
+        <div class="exercise-list" id="exerciseList"></div>
+      </section>
+
+      <section class="view" id="progressView">
+        <div class="page-heading"><p class="eyebrow">TWOJA SYSTEMATYCZNOŚĆ</p><h1>Moje <em>postępy.</em></h1><p class="subheading">Każdy zapisany trening to kolejny krok do przodu.</p></div>
+        <div class="progress-layout">
+          <article class="panel"><div class="panel-heading"><div><p class="eyebrow">HISTORIA</p><h2>Ostatnie wyniki</h2></div><span class="pill">Dziennik</span></div><div id="historyList" class="history-list"><p class="empty-state">Nie ma jeszcze zapisanych wyników. Dodaj pierwszy wpis przy wybranym ćwiczeniu.</p></div></article>
+          <article class="panel progress-note"><div class="progress-symbol">↗</div><p class="eyebrow">PAMIĘTAJ</p><h2>Postęp to nie tylko większy ciężar.</h2><p>Lepsza technika, większa swoboda ruchu i regularność również są ważnymi osiągnięciami.</p></article>
+        </div>
+      </section>
+
+      <footer>© <span id="year"></span> Dad's Training Book <span>•</span> Stworzone z myślą o Twoim zdrowiu i postępach.</footer>
+    </main>
+  </div>
+
+  <div class="modal-backdrop" id="exerciseModal" aria-hidden="true">
+    <section class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <button class="modal-close" id="closeModal" aria-label="Zamknij">×</button>
+      <div id="modalContent"></div>
+    </section>
+  </div>
+  <div class="toast" id="toast" role="status"></div>
+  <script src="app.js"></script>
+</body>
+</html>
