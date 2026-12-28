@@ -1,3 +1,4 @@
+
 // Dad's Training Book — local-only training log.
 // Exercise plan is a draft and should be confirmed by his cardiologist/cardiac rehab team.
 
@@ -171,20 +172,86 @@ function renderHistory() {
   $("#historyList").innerHTML = logs.length
     ? logs.slice(0, 30).map(l => `
       <div class="history-item">
-        <div>
+        <div class="history-details">
           <strong>${escapeHtml(l.exerciseName)}</strong>
           <small>
-            ${datePL(new Date(l.date))} · ${l.sets} serie ×
+            ${datePL(new Date(l.date))} · ${escapeHtml(l.sets)} serie ×
             ${escapeHtml(l.reps)} powt.
             ${l.notes ? "· " + escapeHtml(l.notes) : ""}
           </small>
         </div>
-        <div class="history-value">
-          ${l.weight ? escapeHtml(l.weight) + " kg" : "Zapis"}
+        <div class="history-actions">
+          <div class="history-value">
+            ${l.weight !== null && l.weight !== undefined && l.weight !== ""
+              ? escapeHtml(l.weight) + " kg"
+              : "Zapis"}
+          </div>
+          <button type="button" class="history-edit"
+            data-edit-log="${escapeHtml(l.id)}">
+            Edytuj
+          </button>
+          <button type="button" class="history-delete"
+            data-delete-log="${escapeHtml(l.id)}">
+            Usuń
+          </button>
         </div>
       </div>
     `).join("")
     : '<p class="empty-state">Nie ma jeszcze zapisanych wyników.</p>';
+}
+
+// EDIT A SAVED RESULT
+function editLog(id) {
+  const log = logs.find(item => String(item.id) === String(id));
+  if (!log) return;
+
+  const weight = prompt(
+    "Ciężar (kg), zostaw puste jeśli nie dotyczy:",
+    log.weight ?? ""
+  );
+  if (weight === null) return;
+
+  const sets = prompt("Liczba serii:", log.sets ?? "");
+  if (sets === null) return;
+
+  const reps = prompt("Powtórzenia / czas:", log.reps ?? "");
+  if (reps === null) return;
+
+  const notes = prompt("Notatki:", log.notes ?? "");
+  if (notes === null) return;
+
+  const parsedWeight = weight.trim() === "" ? null : Number(weight);
+
+  if (parsedWeight !== null &&
+      (!Number.isFinite(parsedWeight) || parsedWeight < 0)) {
+    toast("Podaj prawidłowy ciężar.");
+    return;
+  }
+
+  log.weight = parsedWeight;
+  log.sets = sets.trim() || "—";
+  log.reps = reps.trim() || "—";
+  log.notes = notes.trim();
+
+  saveLocal();
+  renderAll();
+  toast("Wynik został zaktualizowany.");
+}
+
+// DELETE A SAVED RESULT
+function deleteLog(id) {
+  const log = logs.find(item => String(item.id) === String(id));
+  if (!log) return;
+
+  if (!confirm(`Czy na pewno usunąć zapis: ${log.exerciseName}?`)) {
+    return;
+  }
+
+  logs = logs.filter(item => String(item.id) !== String(id));
+
+  saveLocal();
+  renderAll();
+  toast("Wynik został usunięty.");
 }
 
 function renderAll() {
@@ -238,7 +305,8 @@ function openExercise(id) {
     <form id="resultForm" class="result-form">
       <div class="field">
         <label for="weight">Ciężar (kg), jeśli dotyczy</label>
-        <input id="weight" type="number" min="0" step="0.5" placeholder="opcjonalnie">
+        <input id="weight" type="number" min="0" step="0.5"
+          placeholder="opcjonalnie">
       </div>
 
       <div class="field">
@@ -257,7 +325,9 @@ function openExercise(id) {
       </div>
 
       <div class="field full">
-        <button class="primary-button" type="submit">Zapisz wynik</button>
+        <button class="primary-button" type="submit">
+          Zapisz wynik
+        </button>
       </div>
     </form>
   `;
@@ -311,7 +381,20 @@ function showView(view) {
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
+// HANDLE EDIT, DELETE, EXERCISE AND NAVIGATION BUTTONS
 document.addEventListener("click", e => {
+  const editButton = e.target.closest("[data-edit-log]");
+  if (editButton) {
+    editLog(editButton.dataset.editLog);
+    return;
+  }
+
+  const deleteButton = e.target.closest("[data-delete-log]");
+  if (deleteButton) {
+    deleteLog(deleteButton.dataset.deleteLog);
+    return;
+  }
+
   const card = e.target.closest("[data-exercise]");
   if (card) openExercise(card.dataset.exercise);
 
