@@ -1,169 +1,342 @@
-
-// Dad's Training Book — personal exercise library and training log.
-// Local storage only. No Supabase or cloud synchronisation.
+// Dad's Training Book — local-only training log.
+// Exercise plan is a draft and should be confirmed by his cardiologist/cardiac rehab team.
 
 const exercises = [
-  {id:"goblet-squat",name:"Przysiad z hantlem",category:"Nogi",level:"Początkujący",sets:3,reps:"10–12",rest:"60–90 sek.",description:"Ćwiczenie wzmacniające mięśnie nóg i pośladków. Trzymaj ciężar blisko klatki piersiowej i wykonuj ruch w kontrolowanym tempie.",steps:["Ustaw stopy mniej więcej na szerokość barków.","Trzymaj hantel oburącz blisko klatki piersiowej.","Zegnij kolana i biodra, schodząc w dół w komfortowym zakresie.","Odepchnij się stopami od podłoża i wróć do pozycji stojącej."],video:""},
-  {id:"wall-pushup",name:"Pompki przy ścianie",category:"Klatka piersiowa",level:"Początkujący",sets:3,reps:"8–12",rest:"60 sek.",description:"Łagodniejsza wersja pompki, która wzmacnia klatkę piersiową, barki i ramiona.",steps:["Stań przodem do ściany, dłonie oprzyj nieco szerzej niż barki.","Utrzymuj ciało w jednej linii.","Uginaj łokcie i zbliżaj klatkę piersiową do ściany.","Odepchnij się i wróć do pozycji wyjściowej."],video:""},
-  {id:"band-row",name:"Wiosłowanie gumą",category:"Plecy",level:"Początkujący",sets:3,reps:"12–15",rest:"60 sek.",description:"Ćwiczenie wzmacniające mięśnie pleców i poprawiające kontrolę łopatek.",steps:["Usiądź lub stań stabilnie, zaczep gumę w bezpiecznym miejscu.","Chwyć końce gumy i wyprostuj ramiona.","Przyciągnij dłonie w kierunku tułowia, ściągając łopatki.","Powoli wróć do pozycji wyjściowej."],video:""},
-  {id:"glute-bridge",name:"Most biodrowy",category:"Nogi",level:"Początkujący",sets:3,reps:"12–15",rest:"60 sek.",description:"Proste ćwiczenie aktywujące pośladki i mięśnie stabilizujące biodra.",steps:["Połóż się na plecach, ugnij kolana i oprzyj stopy o podłoże.","Napnij brzuch i pośladki.","Unieś biodra, aż tułów i uda utworzą zbliżoną linię.","Zatrzymaj ruch na chwilę i powoli opuść biodra."],video:""},
-  {id:"shoulder-press",name:"Wyciskanie hantli nad głowę",category:"Barki",level:"Średniozaawansowany",sets:3,reps:"8–10",rest:"90 sek.",description:"Ćwiczenie wzmacniające barki i tricepsy. Dobierz lekki ciężar, który pozwala zachować stabilną pozycję.",steps:["Usiądź lub stań stabilnie, hantle trzymaj na wysokości barków.","Napnij brzuch i nie wyginaj nadmiernie pleców.","Wyciskaj hantle nad głowę bez gwałtownego blokowania łokci.","Powoli opuść hantle do pozycji startowej."],video:""},
-  {id:"bird-dog",name:"Bird dog",category:"Core",level:"Początkujący",sets:3,reps:"8 na stronę",rest:"45–60 sek.",description:"Ćwiczenie stabilizujące tułów i uczące kontroli ruchu kończyn.",steps:["Przyjmij pozycję na czworakach, dłonie pod barkami.","Napnij delikatnie brzuch i utrzymuj neutralne plecy.","Wyprostuj jednocześnie przeciwną rękę i nogę.","Wróć powoli i zmień stronę."],video:""}
+  {
+    id: "incline-pushup",
+    name: "Pompki na podwyższeniu",
+    category: "Klatka piersiowa",
+    level: "Wersja do zatwierdzenia",
+    sets: "Do ustalenia",
+    reps: "Według zaleceń",
+    rest: "Według zaleceń",
+    description: "Proponowany wariant pompki z rękami opartymi na stabilnym podwyższeniu. Łatwiej kontrolować zakres ruchu niż przy pompce klasycznej.",
+    steps: [
+      "Oprzyj dłonie na stabilnym podwyższeniu, mniej więcej na szerokość barków.",
+      "Ustaw ciało w wygodnej, stabilnej pozycji.",
+      "Powoli uginaj łokcie, zbliżając klatkę piersiową do podwyższenia.",
+      "Odepchnij się spokojnie do pozycji wyjściowej.",
+      "Oddychaj swobodnie — nie wstrzymuj oddechu i nie ćwicz do wyczerpania."
+    ],
+    video: ""
+  },
+  {
+    id: "chair-squat",
+    name: "Przysiady do krzesła",
+    category: "Nogi",
+    level: "Wersja do zatwierdzenia",
+    sets: "Do ustalenia",
+    reps: "Według zaleceń",
+    rest: "Według zaleceń",
+    description: "Proponowane ćwiczenie nóg z krzesłem jako punktem odniesienia. Ruch powinien być spokojny i wykonywany w komfortowym zakresie.",
+    steps: [
+      "Ustaw stabilne krzesło za sobą.",
+      "Stań wygodnie, ze stopami mniej więcej na szerokość bioder.",
+      "Powoli ugnij kolana i biodra, cofając biodra w kierunku krzesła.",
+      "Lekko dotknij siedziska lub usiądź, zgodnie z zaleceniami i możliwościami.",
+      "Wróć do stania bez pośpiechu, nie wstrzymując oddechu."
+    ],
+    video: ""
+  },
+  {
+    id: "seated-band-row",
+    name: "Wiosłowanie gumą w siadzie",
+    category: "Plecy",
+    level: "Wersja do zatwierdzenia",
+    sets: "Do ustalenia",
+    reps: "Według zaleceń",
+    rest: "Według zaleceń",
+    description: "Proponowane ćwiczenie pleców z gumą oporową. Guma powinna być bezpiecznie umocowana, a ruch płynny i bez szarpania.",
+    steps: [
+      "Usiądź stabilnie z nogami wygodnie ustawionymi przed sobą.",
+      "Umieść gumę w bezpiecznym miejscu zgodnie z instrukcją producenta.",
+      "Chwyć gumę i przyciągaj dłonie w kierunku tułowia.",
+      "Prowadź łokcie blisko ciała, bez odchylania tułowia.",
+      "Powoli wróć do pozycji wyjściowej i oddychaj swobodnie."
+    ],
+    video: ""
+  },
+  {
+    id: "arnold-press",
+    name: "Lekki Arnold press",
+    category: "Barki i ramiona",
+    level: "Wersja do zatwierdzenia",
+    sets: "Do ustalenia",
+    reps: "Według zaleceń",
+    rest: "Według zaleceń",
+    description: "Proponowane ćwiczenie z hantlami łączące ruch barków i ramion. Ze względu na ruch nad głowę wymaga wyraźnego zatwierdzenia przez kardiologa lub fizjoterapeutę kardiologicznego.",
+    steps: [
+      "Usiądź stabilnie z plecami w wygodnej pozycji.",
+      "Rozpocznij z dłońmi przed barkami, jeśli ten zakres ruchu został zatwierdzony.",
+      "Prowadź ruch powoli i płynnie, bez szarpania.",
+      "Nie unoś hantli z wysiłkiem i nie wstrzymuj oddechu.",
+      "Przerwij, jeśli pojawi się dyskomfort, zawroty głowy lub nietypowa duszność."
+    ],
+    video: ""
+  }
 ];
 
 let logs = JSON.parse(localStorage.getItem("dtb_logs") || "[]");
 let currentExercise = null;
 
-const $ = (s)=>document.querySelector(s);
+const $ = (s) => document.querySelector(s);
 
-const escapeHtml = (s)=>String(s ?? "").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const escapeHtml = (s) =>
+  String(s ?? "").replace(/[&<>"']/g, c => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  }[c]));
 
-function datePL(date=new Date()){
-  return new Intl.DateTimeFormat("pl-PL",{day:"numeric",month:"long",year:"numeric"}).format(date);
+function datePL(date = new Date()) {
+  return new Intl.DateTimeFormat("pl-PL", {
+    day: "numeric",
+    month: "long",
+    year: "numeric"
+  }).format(date);
 }
 
-function saveLocal(){
-  localStorage.setItem("dtb_logs",JSON.stringify(logs));
+function saveLocal() {
+  localStorage.setItem("dtb_logs", JSON.stringify(logs));
 }
 
-function toast(message){
-  const el=$("#toast");
-  el.textContent=message;
+function toast(message) {
+  const el = $("#toast");
+  el.textContent = message;
   el.classList.add("show");
-  setTimeout(()=>el.classList.remove("show"),2600);
+  setTimeout(() => el.classList.remove("show"), 2600);
 }
 
-// LOCAL SAVING STATUS
-
-function setSyncStatus(){
+function setLocalStatus() {
   $("#syncDot").classList.add("online");
-  $("#syncTitle").textContent="Zapis wyników aktywny";
-  $("#syncText").textContent="Wyniki zapisują się automatycznie";
+  $("#syncTitle").textContent = "Zapis wyników aktywny";
+  $("#syncText").textContent = "Wyniki zapisują się automatycznie";
 }
 
-// SAVE TRAINING RESULTS LOCALLY
-
-function addLog(entry){
-  logs.unshift(entry);
-  saveLocal();
-  renderAll();
-  toast("Wynik zapisany na tym urządzeniu.");
+function renderExerciseCard(ex) {
+  return `<article class="exercise-card" data-exercise="${ex.id}">
+    <div class="card-top">
+      <span class="category-tag">${escapeHtml(ex.category)}</span>
+      <span class="card-number">#${String(exercises.indexOf(ex) + 1).padStart(2, "0")}</span>
+    </div>
+    <h3>${escapeHtml(ex.name)}</h3>
+    <p>${escapeHtml(ex.description)}</p>
+    <div class="card-bottom">
+      <span>Plan do ustalenia z lekarzem</span>
+      <b>Szczegóły →</b>
+    </div>
+  </article>`;
 }
 
-function renderExerciseCard(ex){
-  return `<article class="exercise-card" data-exercise="${ex.id}"><div class="card-top"><span class="category-tag">${escapeHtml(ex.category)}</span><span class="card-number">#${String(exercises.indexOf(ex)+1).padStart(2,"0")}</span></div><h3>${escapeHtml(ex.name)}</h3><p>${escapeHtml(ex.description)}</p><div class="card-bottom"><span>${ex.sets} serie · ${escapeHtml(ex.reps)} powt.</span><b>Szczegóły →</b></div></article>`;
+function renderDashboard() {
+  $("#exerciseCount").textContent = exercises.length;
+  $("#workoutCount").textContent = logs.length;
+  $("#lastWorkout").textContent = logs.length
+    ? new Intl.DateTimeFormat("pl-PL", {
+        day: "2-digit",
+        month: "short"
+      }).format(new Date(logs[0].date))
+    : "—";
+
+  $("#dashboardExercises").innerHTML =
+    exercises.slice(0, 3).map(renderExerciseCard).join("");
 }
 
-function renderDashboard(){
-  $("#exerciseCount").textContent=exercises.length;
-  $("#workoutCount").textContent=logs.length;
-  $("#lastWorkout").textContent=logs.length?new Intl.DateTimeFormat("pl-PL",{day:"2-digit",month:"short"}).format(new Date(logs[0].date)):"—";
-  $("#dashboardExercises").innerHTML=exercises.slice(0,3).map(renderExerciseCard).join("");
-}
+function renderPlan() {
+  const q = $("#exerciseSearch").value.toLocaleLowerCase("pl");
+  const cat = $("#categoryFilter").value;
 
-function renderPlan(){
-  const q=$("#exerciseSearch").value.toLocaleLowerCase("pl");
-  const cat=$("#categoryFilter").value;
-
-  const filtered=exercises.filter(e=>
-    (cat==="all"||e.category===cat)&&
-    (e.name+" "+e.description).toLocaleLowerCase("pl").includes(q)
+  const filtered = exercises.filter(e =>
+    (cat === "all" || e.category === cat) &&
+    (e.name + " " + e.description).toLocaleLowerCase("pl").includes(q)
   );
 
-  $("#exerciseList").innerHTML=filtered.length
-    ?filtered.map((e)=>`<article class="exercise-row" data-exercise="${e.id}"><div class="exercise-thumb">✳</div><div><h3>${escapeHtml(e.name)}</h3><p>${escapeHtml(e.category)} · ${e.sets} serie · ${escapeHtml(e.reps)} powtórzeń</p></div><span class="arrow">→</span></article>`).join("")
-    :'<p class="empty-state">Nie znaleziono ćwiczeń.</p>';
+  $("#exerciseList").innerHTML = filtered.length
+    ? filtered.map(e => `
+      <article class="exercise-row" data-exercise="${e.id}">
+        <div class="exercise-thumb">✳</div>
+        <div>
+          <h3>${escapeHtml(e.name)}</h3>
+          <p>${escapeHtml(e.category)} · szczegóły i demonstracja</p>
+        </div>
+        <span class="arrow">→</span>
+      </article>
+    `).join("")
+    : '<p class="empty-state">Nie znaleziono ćwiczeń.</p>';
 }
 
-function renderHistory(){
-  $("#historyList").innerHTML=logs.length
-    ?logs.slice(0,30).map(l=>`<div class="history-item"><div><strong>${escapeHtml(l.exerciseName)}</strong><small>${datePL(new Date(l.date))} · ${l.sets} serie × ${escapeHtml(l.reps)} powt. ${l.notes?"· "+escapeHtml(l.notes):""}</small></div><div class="history-value">${l.weight?escapeHtml(l.weight)+" kg":"Masa ciała"}</div></div>`).join("")
-    :'<p class="empty-state">Nie ma jeszcze zapisanych wyników. Dodaj pierwszy wpis przy wybranym ćwiczeniu.</p>';
+function renderHistory() {
+  $("#historyList").innerHTML = logs.length
+    ? logs.slice(0, 30).map(l => `
+      <div class="history-item">
+        <div>
+          <strong>${escapeHtml(l.exerciseName)}</strong>
+          <small>
+            ${datePL(new Date(l.date))} · ${l.sets} serie ×
+            ${escapeHtml(l.reps)} powt.
+            ${l.notes ? "· " + escapeHtml(l.notes) : ""}
+          </small>
+        </div>
+        <div class="history-value">
+          ${l.weight ? escapeHtml(l.weight) + " kg" : "Zapis"}
+        </div>
+      </div>
+    `).join("")
+    : '<p class="empty-state">Nie ma jeszcze zapisanych wyników.</p>';
 }
 
-function renderAll(){
+function renderAll() {
   renderDashboard();
   renderPlan();
   renderHistory();
 }
 
-function openExercise(id){
-  const ex=exercises.find(e=>e.id===id);
-  if(!ex)return;
+function openExercise(id) {
+  const ex = exercises.find(e => e.id === id);
+  if (!ex) return;
 
-  currentExercise=ex;
+  currentExercise = ex;
 
-  const video=ex.video
-    ?`<video controls playsinline src="${escapeHtml(ex.video)}"></video>`
-    :`<div class="play-symbol">▶</div>`;
+  const video = ex.video
+    ? `<video controls playsinline src="${escapeHtml(ex.video)}"></video>`
+    : `<div class="play-symbol">▶</div>
+       <span>Film demonstracyjny zostanie dodany</span>`;
 
-  $("#modalContent").innerHTML=`<p class="eyebrow">${escapeHtml(ex.category)} · ${escapeHtml(ex.level)}</p><h2 id="modalTitle">${escapeHtml(ex.name)}</h2><p class="description">${escapeHtml(ex.description)}</p><div class="video-placeholder">${video}</div><h3>Jak wykonać ćwiczenie?</h3><ol class="instruction-list">${ex.steps.map(s=>`<li>${escapeHtml(s)}</li>`).join("")}</ol><h3>Proponowany plan</h3><div class="prescription"><span><b>${ex.sets}</b> serie</span><span><b>${escapeHtml(ex.reps)}</b> powtórzeń</span><span>Przerwa: <b>${escapeHtml(ex.rest)}</b></span></div><h3>Zapisz swój wynik</h3><form id="resultForm" class="result-form"><div class="field"><label for="weight">Ciężar (kg)</label><input id="weight" type="number" min="0" step="0.5" placeholder="np. 8"></div><div class="field"><label for="sets">Serie</label><input id="sets" type="number" min="1" value="${ex.sets}" required></div><div class="field"><label for="reps">Powtórzenia</label><input id="reps" type="text" value="${escapeHtml(ex.reps)}" required></div><div class="field full"><label for="notes">Notatki (opcjonalnie)</label><textarea id="notes" placeholder="Jak się czułeś? Czy ćwiczenie było łatwe?"></textarea></div><div class="field full"><button class="primary-button" type="submit">Zapisz wynik</button></div></form>`;
+  $("#modalContent").innerHTML = `
+    <p class="eyebrow">
+      ${escapeHtml(ex.category)} · ${escapeHtml(ex.level)}
+    </p>
+
+    <h2 id="modalTitle">${escapeHtml(ex.name)}</h2>
+
+    <p class="description">${escapeHtml(ex.description)}</p>
+
+    <div class="video-placeholder">${video}</div>
+
+    <h3>Jak wykonać ćwiczenie?</h3>
+
+    <ol class="instruction-list">
+      ${ex.steps.map(s => `<li>${escapeHtml(s)}</li>`).join("")}
+    </ol>
+
+    <h3>Plan ćwiczenia</h3>
+
+    <div class="prescription">
+      <span><b>Serie:</b> do ustalenia</span>
+      <span><b>Powtórzenia:</b> według zaleceń medycznych</span>
+    </div>
+
+    <p class="description" style="margin-top:12px">
+      Nie rozpoczynaj tego ćwiczenia bez potwierdzenia, że jest odpowiednie
+      po przebytym zawale i założeniu stentu.
+    </p>
+
+    <h3>Zapisz swój wynik</h3>
+
+    <form id="resultForm" class="result-form">
+      <div class="field">
+        <label for="weight">Ciężar (kg), jeśli dotyczy</label>
+        <input id="weight" type="number" min="0" step="0.5" placeholder="opcjonalnie">
+      </div>
+
+      <div class="field">
+        <label for="sets">Serie</label>
+        <input id="sets" type="number" min="1" placeholder="—">
+      </div>
+
+      <div class="field">
+        <label for="reps">Powtórzenia / czas</label>
+        <input id="reps" type="text" placeholder="np. zgodnie z planem">
+      </div>
+
+      <div class="field full">
+        <label for="notes">Notatki (opcjonalnie)</label>
+        <textarea id="notes" placeholder="Jak się czułeś?"></textarea>
+      </div>
+
+      <div class="field full">
+        <button class="primary-button" type="submit">Zapisz wynik</button>
+      </div>
+    </form>
+  `;
 
   $("#exerciseModal").classList.add("open");
-  $("#exerciseModal").setAttribute("aria-hidden","false");
+  $("#exerciseModal").setAttribute("aria-hidden", "false");
 
-  $("#resultForm").addEventListener("submit",e=>{
+  $("#resultForm").addEventListener("submit", e => {
     e.preventDefault();
 
-    const weight=$("#weight").value;
+    const weight = $("#weight").value;
+    const sets = $("#sets").value;
+    const reps = $("#reps").value.trim();
 
-    addLog({
-      id:crypto.randomUUID?crypto.randomUUID():String(Date.now()),
-      exerciseId:ex.id,
-      exerciseName:ex.name,
-      weight:weight===""?null:Number(weight),
-      sets:Number($("#sets").value),
-      reps:$("#reps").value,
-      notes:$("#notes").value.trim(),
-      date:new Date().toISOString()
+    logs.unshift({
+      id: crypto.randomUUID
+        ? crypto.randomUUID()
+        : String(Date.now()),
+      exerciseId: ex.id,
+      exerciseName: ex.name,
+      weight: weight === "" ? null : Number(weight),
+      sets: sets === "" ? "—" : Number(sets),
+      reps: reps || "—",
+      notes: $("#notes").value.trim(),
+      date: new Date().toISOString()
     });
 
+    saveLocal();
+    renderAll();
     closeModal();
+    toast("Wynik zapisany na tym urządzeniu.");
   });
 }
 
-function closeModal(){
+function closeModal() {
   $("#exerciseModal").classList.remove("open");
-  $("#exerciseModal").setAttribute("aria-hidden","true");
+  $("#exerciseModal").setAttribute("aria-hidden", "true");
 }
 
-function showView(view){
-  document.querySelectorAll(".view").forEach(v=>v.classList.remove("active"));
-  $("#"+view+"View").classList.add("active");
-
-  document.querySelectorAll(".nav-link").forEach(b=>
-    b.classList.toggle("active",b.dataset.view===view)
+function showView(view) {
+  document.querySelectorAll(".view").forEach(v =>
+    v.classList.remove("active")
   );
 
-  window.scrollTo({top:0,behavior:"smooth"});
+  $("#" + view + "View").classList.add("active");
+
+  document.querySelectorAll(".nav-link").forEach(b =>
+    b.classList.toggle("active", b.dataset.view === view)
+  );
+
+  window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
-document.addEventListener("click",e=>{
-  const card=e.target.closest("[data-exercise]");
-  if(card)openExercise(card.dataset.exercise);
+document.addEventListener("click", e => {
+  const card = e.target.closest("[data-exercise]");
+  if (card) openExercise(card.dataset.exercise);
 
-  const nav=e.target.closest("[data-view]");
-  if(nav)showView(nav.dataset.view);
+  const nav = e.target.closest("[data-view]");
+  if (nav) showView(nav.dataset.view);
 
-  const go=e.target.closest("[data-go]");
-  if(go)showView(go.dataset.go);
+  const go = e.target.closest("[data-go]");
+  if (go) showView(go.dataset.go);
 });
 
-$("#closeModal").addEventListener("click",closeModal);
+$("#closeModal").addEventListener("click", closeModal);
 
-$("#exerciseModal").addEventListener("click",e=>{
-  if(e.target.id==="exerciseModal")closeModal();
+$("#exerciseModal").addEventListener("click", e => {
+  if (e.target.id === "exerciseModal") closeModal();
 });
 
-document.addEventListener("keydown",e=>{
-  if(e.key==="Escape")closeModal();
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape") closeModal();
 });
 
-$("#exerciseSearch").addEventListener("input",renderPlan);
-$("#categoryFilter").addEventListener("change",renderPlan);
+$("#exerciseSearch").addEventListener("input", renderPlan);
+$("#categoryFilter").addEventListener("change", renderPlan);
 
-$("#todayLabel").textContent=datePL();
-$("#year").textContent=new Date().getFullYear();
+$("#todayLabel").textContent = datePL();
+$("#year").textContent = new Date().getFullYear();
 
-setSyncStatus();
+setLocalStatus();
 renderAll();
