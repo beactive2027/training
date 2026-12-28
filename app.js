@@ -176,6 +176,7 @@ document.addEventListener("click", event => {
    EXERCISE LIBRARY
 ------------------------- */
 
+
 function renderPlan() {
   const container = document.getElementById("exerciseList");
   if (!container) return;
@@ -203,41 +204,67 @@ function renderPlan() {
         <p>Nie znaleziono ćwiczeń.</p>
       </div>
     `;
-    return;
+  } else {
+    container.innerHTML = filtered.map(exercise => `
+      <article class="exercise-card">
+        <div class="exercise-card-content">
+          <span class="exercise-category">
+            ${escapeHTML(exercise.category)}
+          </span>
+          <h3>${escapeHTML(exercise.name)}</h3>
+          <p>${escapeHTML(exercise.description)}</p>
+          <div class="exercise-meta">
+            <span>${exercise.sets} serie</span>
+            <span>${escapeHTML(exercise.reps)} powtórzeń</span>
+          </div>
+        </div>
+        <button
+          class="btn btn-primary"
+          data-add-exercise="${escapeHTML(exercise.id)}"
+        >
+          Dodaj do planu
+        </button>
+      </article>
+    `).join("");
   }
 
-  container.innerHTML = filtered.map(exercise => `
-    <article class="exercise-card">
-      <div class="exercise-card-content">
-        <span class="exercise-category">
-          ${escapeHTML(exercise.category)}
-        </span>
-        <h3>${escapeHTML(exercise.name)}</h3>
-        <p>${escapeHTML(exercise.description)}</p>
-        <div class="exercise-meta">
-          <span>${exercise.sets} serie</span>
-          <span>${escapeHTML(exercise.reps)} powtórzeń</span>
-        </div>
-      </div>
-      <button
-        class="btn btn-primary"
-        data-add-exercise="${escapeHTML(exercise.id)}"
-      >
-        Dodaj do planu
-      </button>
-    </article>
-  `).join("");
+  // Training guidance below the exercise list
+  let guidance = document.getElementById("exerciseGuidance");
+
+  if (!guidance) {
+    guidance = document.createElement("div");
+    guidance.id = "exerciseGuidance";
+    guidance.className = "exercise-guidance";
+    container.insertAdjacentElement("afterend", guidance);
+  }
+
+  guidance.innerHTML = `
+    <h3>Jak zaplanować trening?</h3>
+
+    <p>
+      <strong>Trening całego ciała (Full Body):</strong>
+      Dobry plan obejmuje ćwiczenia angażujące wszystkie główne partie
+      mięśniowe. Po takim treningu warto przeznaczyć 1–2 dni na regenerację.
+    </p>
+
+    <p>
+      <strong>Trening dzielony (Push–Pull–Legs):</strong>
+      Możesz również podzielić treningi na krótsze sesje:
+    </p>
+
+    <ul>
+      <li><strong>Push:</strong> klatka piersiowa, barki i triceps.</li>
+      <li><strong>Pull:</strong> plecy i biceps.</li>
+      <li><strong>Legs:</strong> nogi.</li>
+    </ul>
+
+    <p>
+      Wybierz sposób treningu, który najlepiej odpowiada Twojemu
+      poziomowi energii, dostępnemu czasowi i możliwościom regeneracji.
+    </p>
+  `;
 }
 
-document.getElementById("exerciseSearch")?.addEventListener(
-  "input",
-  renderPlan
-);
-
-document.getElementById("categoryFilter")?.addEventListener(
-  "change",
-  renderPlan
-);
 
 /* -------------------------
    ADD EXERCISE TO TODAY
