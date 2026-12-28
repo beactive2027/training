@@ -1,604 +1,808 @@
 
-// Dad's Training Book — exercise library and daily training planner.
-// Data is stored locally in the browser.
+/* =========================================================
+   ACTIVE 2027
+   Local workout planner
+   ========================================================= */
+
+const STORAGE_KEYS = {
+  logs: "dtb_logs",
+  plan: "dtb_training_plan"
+};
+
+/* -------------------------
+   EXERCISE LIBRARY
+------------------------- */
 
 const exercises = [
   {
     id: "incline-pushup",
     name: "Pompki na podwyższeniu",
-    category: "Klatka piersiowa",
-    level: "Początkujący",
-    description: "Proponowany wariant pompki z rękami opartymi na stabilnym podwyższeniu. Łatwiej kontrolować zakres ruchu niż przy pompce klasycznej.",
-    steps: [
-      "Oprzyj dłonie na stabilnym podwyższeniu, mniej więcej na szerokość barków.",
-      "Ustaw ciało w wygodnej, stabilnej pozycji.",
-      "Powoli uginaj łokcie, zbliżając klatkę piersiową do podwyższenia.",
-      "Odepchnij się spokojnie do pozycji wyjściowej.",
-      "Oddychaj swobodnie."
-    ],
-    video: ""
+    category: "Górna część ciała",
+    description:
+      "Oprzyj dłonie na stabilnym podwyższeniu. Utrzymuj ciało w jednej linii i powoli opuszczaj klatkę piersiową w kierunku podwyższenia.",
+    sets: 2,
+    reps: "8–12",
+    equipment: "Stabilne podwyższenie"
   },
   {
     id: "chair-squat",
     name: "Przysiady do krzesła",
-    category: "Nogi",
-    level: "Początkujący",
-    description: "Proponowane ćwiczenie nóg z krzesłem jako punktem odniesienia. Ruch powinien być spokojny i wykonywany w komfortowym zakresie.",
-    steps: [
-      "Ustaw stabilne krzesło za sobą.",
-      "Stań wygodnie, ze stopami mniej więcej na szerokość bioder.",
-      "Powoli ugnij kolana i biodra, cofając biodra w kierunku krzesła.",
-      "Lekko dotknij siedziska lub usiądź.",
-      "Wróć do stania bez pośpiechu, nie wstrzymując oddechu."
-    ],
-    video: ""
+    category: "Dolna część ciała",
+    description:
+      "Stań przed stabilnym krzesłem. Cofnij biodra i powoli ugnij kolana, aż lekko dotkniesz siedziska. Następnie spokojnie wróć do pozycji stojącej.",
+    sets: 2,
+    reps: "8–12",
+    equipment: "Krzesło"
   },
   {
     id: "seated-band-row",
     name: "Wiosłowanie gumą w siadzie",
     category: "Plecy",
-    level: "Początkujący",
-    description: "Proponowane ćwiczenie pleców z gumą oporową. Guma powinna być bezpiecznie umocowana, a ruch płynny i bez szarpania.",
-    steps: [
-      "Usiądź stabilnie z nogami wygodnie ustawionymi przed sobą.",
-      "Umieść gumę w bezpiecznym miejscu.",
-      "Chwyć gumę i przyciągaj dłonie w kierunku tułowia.",
-      "Prowadź łokcie blisko ciała, bez odchylania tułowia.",
-      "Powoli wróć do pozycji wyjściowej."
-    ],
-    video: ""
+    description:
+      "Usiądź z wyprostowanymi plecami. Umieść gumę wokół stóp i przyciągaj dłonie w kierunku tułowia, kontrolując ruch.",
+    sets: 2,
+    reps: "10–12",
+    equipment: "Guma oporowa"
   },
   {
     id: "arnold-press",
     name: "Lekki Arnold press",
-    category: "Barki i ramiona",
-    level: "Początkujący",
-    description: "Proponowane ćwiczenie z hantlami łączące ruch barków i ramion.",
-    steps: [
-      "Usiądź stabilnie z plecami w wygodnej pozycji.",
-      "Rozpocznij z dłońmi przed barkami.",
-      "Prowadź ruch powoli i płynnie, bez szarpania.",
-      "Nie wstrzymuj oddechu.",
-      "Przerwij, jeśli pojawi się dyskomfort."
-    ],
-    video: ""
+    category: "Barki",
+    description:
+      "W pozycji siedzącej trzymaj lekkie hantle na wysokości klatki piersiowej. Wykonuj spokojny ruch wyciskania, bez blokowania łokci.",
+    sets: 2,
+    reps: "8–10",
+    equipment: "Lekkie hantle"
   }
 ];
 
-// Existing saved results are retained.
-let logs = JSON.parse(localStorage.getItem("dtb_logs") || "[]");
+/* -------------------------
+   STORAGE
+------------------------- */
 
-// New daily training plan.
-let trainingPlan = JSON.parse(
-  localStorage.getItem("dtb_training_plan") || "[]"
-);
+function readStorage(key, fallback = []) {
+  try {
+    const value = JSON.parse(localStorage.getItem(key));
+    return value ?? fallback;
+  } catch (error) {
+    console.error(`Nie można odczytać danych: ${key}`, error);
+    return fallback;
+  }
+}
 
-let currentExercise = null;
+function saveStorage(key, value) {
+  localStorage.setItem(key, JSON.stringify(value));
+}
 
-const $ = (s) => document.querySelector(s);
+let trainingPlan = readStorage(STORAGE_KEYS.plan);
+let logs = readStorage(STORAGE_KEYS.logs);
 
-const escapeHtml = (s) =>
-  String(s ?? "").replace(/[&<>"']/g, c => ({
-    "&": "&amp;",
-    "<": "&lt;",
-    ">": "&gt;",
-    '"': "&quot;",
-    "'": "&#39;"
-  }[c]));
+if (!Array.isArray(trainingPlan)) trainingPlan = [];
+if (!Array.isArray(logs)) logs = [];
 
-function todayKey() {
-  const d = new Date();
-  const year = d.getFullYear();
-  const month = String(d.getMonth() + 1).padStart(2, "0");
-  const day = String(d.getDate()).padStart(2, "0");
+/* -------------------------
+   HELPERS
+------------------------- */
+
+function todayString() {
+  const now = new Date();
+  const year = now.getFullYear();
+  const month = String(now.getMonth() + 1).padStart(2, "0");
+  const day = String(now.getDate()).padStart(2, "0");
   return `${year}-${month}-${day}`;
 }
 
-function datePL(date = new Date()) {
+function formatDate(dateString) {
+  const date = new Date(`${dateString}T12:00:00`);
+
   return new Intl.DateTimeFormat("pl-PL", {
+    weekday: "long",
     day: "numeric",
     month: "long",
     year: "numeric"
   }).format(date);
 }
 
-function dateFromKey(key) {
-  const [year, month, day] = key.split("-").map(Number);
-  return new Date(year, month - 1, day);
+function formatMonth(dateString) {
+  const date = new Date(`${dateString}T12:00:00`);
+
+  return new Intl.DateTimeFormat("pl-PL", {
+    month: "long",
+    year: "numeric"
+  }).format(date);
 }
 
-function dateLabel(key) {
-  return datePL(dateFromKey(key));
+function escapeHTML(value) {
+  return String(value ?? "").replace(/[&<>"']/g, character => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#039;"
+  })[character]);
 }
 
-function saveLocal() {
-  localStorage.setItem("dtb_logs", JSON.stringify(logs));
-  localStorage.setItem(
-    "dtb_training_plan",
-    JSON.stringify(trainingPlan)
-  );
+function createId() {
+  return `${Date.now()}-${Math.random().toString(36).slice(2, 9)}`;
 }
 
-function toast(message) {
-  const el = $("#toast");
-  if (!el) return;
-
-  el.textContent = message;
-  el.classList.add("show");
-  setTimeout(() => el.classList.remove("show"), 2600);
+function savePlan() {
+  saveStorage(STORAGE_KEYS.plan, trainingPlan);
 }
 
-function setLocalStatus() {
-  if ($("#syncDot")) $("#syncDot").classList.add("online");
-  if ($("#syncTitle")) {
-    $("#syncTitle").textContent = "Zapis wyników aktywny";
-  }
-  if ($("#syncText")) {
-    $("#syncText").textContent =
-      "Wyniki zapisują się automatycznie";
-  }
-}
+/* -------------------------
+   NAVIGATION
+------------------------- */
 
-// EXERCISE LIBRARY
+function showView(view) {
+  document.querySelectorAll(".view").forEach(section => {
+    section.classList.remove("active");
+  });
 
-function renderExerciseCard(ex) {
-  return `
-    <article class="exercise-card" data-exercise="${ex.id}">
-      <div class="card-top">
-        <span class="category-tag">${escapeHtml(ex.category)}</span>
-        <span class="card-number">
-          #${String(exercises.indexOf(ex) + 1).padStart(2, "0")}
-        </span>
-      </div>
-      <h3>${escapeHtml(ex.name)}</h3>
-      <p>${escapeHtml(ex.description)}</p>
-      <div class="card-bottom">
-        <span></span>
-        <b>Szczegóły →</b>
-      </div>
-    </article>
-  `;
-}
+  const target = document.getElementById(`${view}View`);
 
-function renderDashboard() {
-  if ($("#exerciseCount")) {
-    $("#exerciseCount").textContent = exercises.length;
+  if (target) {
+    target.classList.add("active");
   }
 
-  const plannedDates = [
-    ...new Set(trainingPlan.map(item => item.date))
-  ];
+  document.querySelectorAll("[data-view]").forEach(button => {
+    button.classList.toggle(
+      "active",
+      button.dataset.view === view
+    );
+  });
 
-  if ($("#workoutCount")) {
-    $("#workoutCount").textContent = plannedDates.length;
-  }
-
-  const latestDate = plannedDates.sort().reverse()[0];
-
-  if ($("#lastWorkout")) {
-    $("#lastWorkout").textContent = latestDate
-      ? new Intl.DateTimeFormat("pl-PL", {
-          day: "2-digit",
-          month: "short"
-        }).format(dateFromKey(latestDate))
-      : "—";
-  }
-
-  if ($("#dashboardExercises")) {
-    $("#dashboardExercises").innerHTML =
-      exercises.slice(0, 3).map(renderExerciseCard).join("");
-  }
+  if (view === "dashboard") renderDashboard();
+  if (view === "list") renderPlan();
+  if (view === "trainingPlan") renderTrainingPlan();
+  if (view === "progress") renderProgress();
 }
+
+document.addEventListener("click", event => {
+  const navigationButton = event.target.closest("[data-view]");
+
+  if (navigationButton) {
+    showView(navigationButton.dataset.view);
+  }
+
+  const goButton = event.target.closest("[data-go]");
+
+  if (goButton) {
+    showView(goButton.dataset.go);
+  }
+});
+
+/* -------------------------
+   EXERCISE LIBRARY
+------------------------- */
 
 function renderPlan() {
-  if (!$("#exerciseList")) return;
-
-  const q = $("#exerciseSearch")
-    ? $("#exerciseSearch").value.toLocaleLowerCase("pl")
-    : "";
-
-  const cat = $("#categoryFilter")
-    ? $("#categoryFilter").value
-    : "all";
-
-  const filtered = exercises.filter(e =>
-    (cat === "all" || e.category === cat) &&
-    (e.name + " " + e.description)
-      .toLocaleLowerCase("pl")
-      .includes(q)
-  );
-
-  $("#exerciseList").innerHTML = filtered.length
-    ? filtered.map(e => `
-      <article class="exercise-row" data-exercise="${e.id}">
-        <div class="exercise-thumb">✳</div>
-        <div>
-          <h3>${escapeHtml(e.name)}</h3>
-          <p>${escapeHtml(e.category)}</p>
-        </div>
-        <span class="arrow">→</span>
-      </article>
-    `).join("")
-    : '<p class="empty-state">Nie znaleziono ćwiczeń.</p>';
-}
-
-// DAILY TRAINING PLAN
-
-function renderTrainingPlan() {
-  const container = $("#trainingPlanList");
+  const container = document.getElementById("exerciseList");
   if (!container) return;
 
-  if (!trainingPlan.length) {
+  const searchInput = document.getElementById("exerciseSearch");
+  const categoryFilter = document.getElementById("categoryFilter");
+
+  const search = searchInput?.value.toLowerCase() || "";
+  const category = categoryFilter?.value || "all";
+
+  const filtered = exercises.filter(exercise => {
+    const matchesSearch =
+      exercise.name.toLowerCase().includes(search) ||
+      exercise.category.toLowerCase().includes(search);
+
+    const matchesCategory =
+      category === "all" || exercise.category === category;
+
+    return matchesSearch && matchesCategory;
+  });
+
+  if (!filtered.length) {
     container.innerHTML = `
-      <p class="empty-state">
-        Nie dodano jeszcze żadnych ćwiczeń do planu.
-        Przejdź do Listy ćwiczeń i wybierz ćwiczenia,
-        które chcesz dodać do dzisiejszego treningu.
-      </p>
+      <div class="empty-state">
+        <p>Nie znaleziono ćwiczeń.</p>
+      </div>
     `;
     return;
   }
 
-  const grouped = {};
-
-  trainingPlan.forEach(item => {
-    if (!grouped[item.date]) grouped[item.date] = [];
-    grouped[item.date].push(item);
-  });
-
-  const dates = Object.keys(grouped).sort().reverse();
-
-  container.innerHTML = dates.map(date => `
-    <article class="panel daily-workout">
-      <div class="panel-heading">
-        <div>
-          <p class="eyebrow">TRENING</p>
-          <h2>${escapeHtml(dateLabel(date))}</h2>
-        </div>
-        <span class="pill">
-          ${grouped[date].length}
-          ${grouped[date].length === 1 ? "ćwiczenie" : "ćwiczenia"}
+  container.innerHTML = filtered.map(exercise => `
+    <article class="exercise-card">
+      <div class="exercise-card-content">
+        <span class="exercise-category">
+          ${escapeHTML(exercise.category)}
         </span>
+        <h3>${escapeHTML(exercise.name)}</h3>
+        <p>${escapeHTML(exercise.description)}</p>
+        <div class="exercise-meta">
+          <span>${exercise.sets} serie</span>
+          <span>${escapeHTML(exercise.reps)} powtórzeń</span>
+        </div>
       </div>
-
-      <div class="history-list">
-        ${grouped[date].map(item => `
-          <div class="history-item">
-            <div class="history-details">
-              <strong>${escapeHtml(item.exerciseName)}</strong>
-              <small>
-                ${escapeHtml(item.sets)} serie ×
-                ${escapeHtml(item.reps)} powt.
-                ${item.weight !== null && item.weight !== ""
-                  ? " · " + escapeHtml(item.weight) + " kg"
-                  : ""}
-                ${item.notes
-                  ? " · " + escapeHtml(item.notes)
-                  : ""}
-              </small>
-            </div>
-
-            <div class="history-actions">
-              <button type="button"
-                class="history-edit"
-                data-edit-plan="${escapeHtml(item.id)}">
-                Edytuj
-              </button>
-              <button type="button"
-                class="history-delete"
-                data-delete-plan="${escapeHtml(item.id)}">
-                Usuń
-              </button>
-            </div>
-          </div>
-        `).join("")}
-      </div>
+      <button
+        class="btn btn-primary"
+        data-add-exercise="${escapeHTML(exercise.id)}"
+      >
+        Dodaj do planu
+      </button>
     </article>
   `).join("");
 }
 
-// EXISTING PROGRESS HISTORY
+document.getElementById("exerciseSearch")?.addEventListener(
+  "input",
+  renderPlan
+);
 
-function renderHistory() {
-  const container = $("#historyList");
-  if (!container) return;
+document.getElementById("categoryFilter")?.addEventListener(
+  "change",
+  renderPlan
+);
 
-  container.innerHTML = logs.length
-    ? logs.slice(0, 30).map(l => `
-      <div class="history-item">
-        <div class="history-details">
-          <strong>${escapeHtml(l.exerciseName)}</strong>
-          <small>
-            ${datePL(new Date(l.date))} ·
-            ${escapeHtml(l.sets)} serie ×
-            ${escapeHtml(l.reps)} powt.
-            ${l.notes ? " · " + escapeHtml(l.notes) : ""}
-          </small>
-        </div>
-        <div class="history-value">
-          ${l.weight !== null && l.weight !== undefined && l.weight !== ""
-            ? escapeHtml(l.weight) + " kg"
-            : "Zapis"}
-        </div>
-      </div>
-    `).join("")
-    : '<p class="empty-state">Nie ma jeszcze zapisanych wyników.</p>';
+/* -------------------------
+   ADD EXERCISE TO TODAY
+------------------------- */
+
+function addExerciseToToday(exerciseId) {
+  const exercise = exercises.find(item => item.id === exerciseId);
+  if (!exercise) return;
+
+  const entry = {
+    id: createId(),
+    exerciseId: exercise.id,
+    name: exercise.name,
+    category: exercise.category,
+    sets: exercise.sets,
+    reps: exercise.reps,
+    weight: "",
+    notes: "",
+    date: todayString()
+  };
+
+  trainingPlan.push(entry);
+  savePlan();
+
+  renderTrainingPlan();
+  renderDashboard();
+
+  showToast(`${exercise.name} dodano do dzisiejszego planu.`);
 }
 
-function renderAll() {
+document.addEventListener("click", event => {
+  const addButton = event.target.closest("[data-add-exercise]");
+
+  if (addButton) {
+    addExerciseToToday(addButton.dataset.addExercise);
+  }
+});
+
+/* -------------------------
+   TRAINING PLAN
+   Grouped by month and day
+------------------------- */
+
+function renderTrainingPlan() {
+  const container = document.getElementById("trainingPlanList");
+  if (!container) return;
+
+  if (!trainingPlan.length) {
+    container.innerHTML = `
+      <div class="empty-state">
+        <h3>Twój plan jest jeszcze pusty</h3>
+        <p>Przejdź do listy ćwiczeń i dodaj pierwsze ćwiczenia.</p>
+        <button class="btn btn-primary" data-go="list">
+          Zobacz ćwiczenia
+        </button>
+      </div>
+    `;
+    return;
+  }
+
+  const groupedByDate = {};
+
+  trainingPlan.forEach(entry => {
+    if (!groupedByDate[entry.date]) {
+      groupedByDate[entry.date] = [];
+    }
+
+    groupedByDate[entry.date].push(entry);
+  });
+
+  const dates = Object.keys(groupedByDate).sort(
+    (a, b) => b.localeCompare(a)
+  );
+
+  const groupedByMonth = {};
+
+  dates.forEach(date => {
+    const monthKey = date.slice(0, 7);
+
+    if (!groupedByMonth[monthKey]) {
+      groupedByMonth[monthKey] = [];
+    }
+
+    groupedByMonth[monthKey].push(date);
+  });
+
+  container.innerHTML = Object.entries(groupedByMonth)
+    .map(([month, monthDates]) => `
+      <section class="training-month">
+        <h2 class="training-month-title">
+          ${escapeHTML(formatMonth(`${month}-01`))}
+        </h2>
+
+        <div class="training-month-days">
+          ${monthDates.map((date, index) => {
+            const entries = groupedByDate[date];
+            const isLatest = dates[0] === date;
+
+            return `
+              <details
+                class="training-day"
+                ${isLatest ? "open" : ""}
+              >
+                <summary class="training-day-summary">
+                  <div class="training-day-info">
+                    <span class="training-day-date">
+                      ${escapeHTML(formatDate(date))}
+                    </span>
+                    <span class="training-day-count">
+                      ${entries.length}
+                      ${entries.length === 1 ? "ćwiczenie" : "ćwiczenia"}
+                    </span>
+                  </div>
+
+                  <div class="training-day-actions">
+                    <button
+                      type="button"
+                      class="btn btn-secondary btn-small"
+                      data-export-date="${date}"
+                    >
+                      Pobierz PDF
+                    </button>
+                    <span class="training-chevron">⌄</span>
+                  </div>
+                </summary>
+
+                <div class="training-day-content">
+                  ${entries.map(entry => `
+                    <article class="planned-exercise">
+                      <div class="planned-exercise-main">
+                        <h3>${escapeHTML(entry.name)}</h3>
+                        <span class="exercise-category">
+                          ${escapeHTML(entry.category || "")}
+                        </span>
+
+                        <div class="planned-exercise-details">
+                          <span>${escapeHTML(entry.sets)} serie</span>
+                          <span>${escapeHTML(entry.reps)} powtórzeń</span>
+                          ${entry.weight ? `
+                            <span>Ciężar: ${escapeHTML(entry.weight)}</span>
+                          ` : ""}
+                        </div>
+
+                        ${entry.notes ? `
+                          <p class="planned-exercise-notes">
+                            ${escapeHTML(entry.notes)}
+                          </p>
+                        ` : ""}
+                      </div>
+
+                      <div class="planned-exercise-actions">
+                        <button
+                          class="btn btn-secondary btn-small"
+                          data-edit-entry="${escapeHTML(entry.id)}"
+                        >
+                          Edytuj
+                        </button>
+                        <button
+                          class="btn btn-danger btn-small"
+                          data-delete-entry="${escapeHTML(entry.id)}"
+                        >
+                          Usuń
+                        </button>
+                      </div>
+                    </article>
+                  `).join("")}
+
+                  <button
+                    class="btn btn-secondary add-more-button"
+                    data-add-to-date="${date}"
+                  >
+                    + Dodaj kolejne ćwiczenie
+                  </button>
+                </div>
+              </details>
+            `;
+          }).join("")}
+        </div>
+      </section>
+    `).join("")
+    .join("");
+}
+
+/* -------------------------
+   EDIT AND DELETE ENTRIES
+------------------------- */
+
+function editEntry(entryId) {
+  const entry = trainingPlan.find(item => item.id === entryId);
+  if (!entry) return;
+
+  const sets = prompt("Liczba serii:", entry.sets);
+  if (sets === null) return;
+
+  const reps = prompt("Liczba powtórzeń:", entry.reps);
+  if (reps === null) return;
+
+  const weight = prompt("Ciężar (opcjonalnie):", entry.weight || "");
+  if (weight === null) return;
+
+  const notes = prompt("Notatki (opcjonalnie):", entry.notes || "");
+  if (notes === null) return;
+
+  entry.sets = sets;
+  entry.reps = reps;
+  entry.weight = weight;
+  entry.notes = notes;
+
+  savePlan();
+  renderTrainingPlan();
+  renderDashboard();
+
+  showToast("Ćwiczenie zaktualizowane.");
+}
+
+function deleteEntry(entryId) {
+  const confirmed = confirm("Czy na pewno chcesz usunąć to ćwiczenie?");
+
+  if (!confirmed) return;
+
+  trainingPlan = trainingPlan.filter(item => item.id !== entryId);
+
+  savePlan();
+  renderTrainingPlan();
+  renderDashboard();
+
+  showToast("Ćwiczenie usunięte.");
+}
+
+document.addEventListener("click", event => {
+  const editButton = event.target.closest("[data-edit-entry]");
+  const deleteButton = event.target.closest("[data-delete-entry]");
+
+  if (editButton) {
+    editEntry(editButton.dataset.editEntry);
+  }
+
+  if (deleteButton) {
+    deleteEntry(deleteButton.dataset.deleteEntry);
+  }
+});
+
+/* -------------------------
+   ADD TO A SPECIFIC DAY
+------------------------- */
+
+let selectedDateForNewExercise = null;
+
+document.addEventListener("click", event => {
+  const button = event.target.closest("[data-add-to-date]");
+
+  if (!button) return;
+
+  selectedDateForNewExercise = button.dataset.addToDate;
+
+  showView("list");
+
+  showToast("Wybierz ćwiczenie, aby dodać je do wybranego dnia.");
+});
+
+function addExerciseToDate(exerciseId, date) {
+  const exercise = exercises.find(item => item.id === exerciseId);
+  if (!exercise) return;
+
+  trainingPlan.push({
+    id: createId(),
+    exerciseId: exercise.id,
+    name: exercise.name,
+    category: exercise.category,
+    sets: exercise.sets,
+    reps: exercise.reps,
+    weight: "",
+    notes: "",
+    date
+  });
+
+  savePlan();
+  renderTrainingPlan();
+  renderDashboard();
+}
+
+/* Override the library add handler when a specific date was selected. */
+document.addEventListener("click", event => {
+  const addButton = event.target.closest("[data-add-exercise]");
+  if (!addButton || !selectedDateForNewExercise) return;
+
+  const date = selectedDateForNewExercise;
+  selectedDateForNewExercise = null;
+
+  event.stopImmediatePropagation();
+
+  addExerciseToDate(addButton.dataset.addExercise, date);
+});
+
+/* -------------------------
+   PDF EXPORT
+------------------------- */
+
+function exportWorkoutPDF(date) {
+  const entries = trainingPlan.filter(item => item.date === date);
+
+  if (!entries.length) {
+    showToast("Brak ćwiczeń do eksportu.");
+    return;
+  }
+
+  const workoutRows = entries.map((entry, index) => `
+    <article class="exercise">
+      <h2>${index + 1}. ${escapeHTML(entry.name)}</h2>
+      <p><strong>Serie:</strong> ${escapeHTML(entry.sets)}</p>
+      <p><strong>Powtórzenia:</strong> ${escapeHTML(entry.reps)}</p>
+      ${entry.weight ? `
+        <p><strong>Ciężar:</strong> ${escapeHTML(entry.weight)}</p>
+      ` : ""}
+      ${entry.notes ? `
+        <p><strong>Notatki:</strong> ${escapeHTML(entry.notes)}</p>
+      ` : ""}
+    </article>
+  `).join("");
+
+  const printWindow = window.open("", "_blank");
+
+  if (!printWindow) {
+    showToast("Przeglądarka zablokowała nowe okno. Zezwól na wyskakujące okna.");
+    return;
+  }
+
+  printWindow.document.write(`
+    <!DOCTYPE html>
+    <html lang="pl">
+    <head>
+      <meta charset="UTF-8">
+      <title>Active 2027 - ${escapeHTML(date)}</title>
+      <style>
+        body {
+          font-family: Arial, sans-serif;
+          max-width: 760px;
+          margin: 40px auto;
+          padding: 0 24px;
+          color: #222;
+          line-height: 1.5;
+        }
+        header {
+          border-bottom: 3px solid #244c3c;
+          padding-bottom: 18px;
+          margin-bottom: 28px;
+        }
+        .brand {
+          color: #244c3c;
+          font-size: 13px;
+          font-weight: bold;
+          letter-spacing: 3px;
+          text-transform: uppercase;
+        }
+        h1 {
+          margin-bottom: 5px;
+          font-size: 28px;
+        }
+        .date {
+          color: #666;
+          margin-top: 0;
+        }
+        .exercise {
+          border: 1px solid #ddd;
+          border-radius: 8px;
+          padding: 16px 20px;
+          margin-bottom: 16px;
+          page-break-inside: avoid;
+        }
+        .exercise h2 {
+          font-size: 18px;
+          margin-top: 0;
+          color: #244c3c;
+        }
+        .exercise p {
+          margin: 5px 0;
+        }
+        footer {
+          margin-top: 36px;
+          border-top: 1px solid #ddd;
+          padding-top: 12px;
+          font-size: 12px;
+          color: #777;
+        }
+        @media print {
+          body {
+            margin: 15mm auto;
+            padding: 0;
+          }
+          .exercise {
+            break-inside: avoid;
+          }
+        }
+      </style>
+    </head>
+    <body>
+      <header>
+        <div class="brand">Active 2027</div>
+        <h1>Plan treningowy</h1>
+        <p class="date">${escapeHTML(formatDate(date))}</p>
+      </header>
+
+      ${workoutRows}
+
+      <footer>
+        Active 2027 — Twój plan aktywności
+      </footer>
+
+      <script>
+        window.onload = function() {
+          window.print();
+        };
+      <\/script>
+    </body>
+    </html>
+  `);
+
+  printWindow.document.close();
+}
+
+document.addEventListener("click", event => {
+  const button = event.target.closest("[data-export-date]");
+  if (!button) return;
+
+  event.preventDefault();
+  event.stopPropagation();
+
+  exportWorkoutPDF(button.dataset.exportDate);
+});
+
+/* -------------------------
+   DASHBOARD
+------------------------- */
+
+function renderDashboard() {
+  const exerciseCount = document.getElementById("exerciseCount");
+  const workoutCount = document.getElementById("workoutCount");
+  const lastWorkout = document.getElementById("lastWorkout");
+
+  const uniqueDates = [...new Set(
+    trainingPlan.map(item => item.date)
+  )].sort((a, b) => b.localeCompare(a));
+
+  if (exerciseCount) {
+    exerciseCount.textContent = exercises.length;
+  }
+
+  if (workoutCount) {
+    workoutCount.textContent = uniqueDates.length;
+  }
+
+  if (lastWorkout) {
+    lastWorkout.textContent = uniqueDates.length
+      ? formatDate(uniqueDates[0])
+      : "Brak treningów";
+  }
+
+  const recentContainer = document.getElementById("recentActivity");
+
+  if (recentContainer) {
+    if (!uniqueDates.length) {
+      recentContainer.innerHTML = `
+        <p>Nie masz jeszcze zaplanowanych treningów.</p>
+      `;
+    } else {
+      recentContainer.innerHTML = uniqueDates.slice(0, 3).map(date => {
+        const count = trainingPlan.filter(item => item.date === date).length;
+
+        return `
+          <div class="recent-activity-item">
+            <strong>${escapeHTML(formatDate(date))}</strong>
+            <span>${count} ćwiczeń</span>
+          </div>
+        `;
+      }).join("");
+    }
+  }
+}
+
+/* -------------------------
+   PROGRESS
+------------------------- */
+
+function renderProgress() {
+  const container = document.getElementById("progressContent");
+  if (!container) return;
+
+  const uniqueDates = [...new Set(
+    trainingPlan.map(item => item.date)
+  )].sort((a, b) => b.localeCompare(a));
+
+  container.innerHTML = `
+    <div class="progress-summary">
+      <div class="progress-stat">
+        <span class="progress-number">${uniqueDates.length}</span>
+        <span class="progress-label">Dni z treningiem</span>
+      </div>
+      <div class="progress-stat">
+        <span class="progress-number">${trainingPlan.length}</span>
+        <span class="progress-label">Zaplanowane ćwiczenia</span>
+      </div>
+    </div>
+
+    ${
+      uniqueDates.length
+        ? `
+          <h3>Historia aktywności</h3>
+          <div class="progress-history">
+            ${uniqueDates.map(date => `
+              <div class="progress-history-item">
+                <strong>${escapeHTML(formatDate(date))}</strong>
+                <span>
+                  ${trainingPlan.filter(item => item.date === date).length}
+                  ćwiczeń
+                </span>
+              </div>
+            `).join("")}
+          </div>
+        `
+        : `
+          <div class="empty-state">
+            <p>Twoja historia treningów pojawi się tutaj.</p>
+          </div>
+        `
+    }
+  `;
+}
+
+/* -------------------------
+   TOAST NOTIFICATIONS
+------------------------- */
+
+function showToast(message) {
+  const toast = document.getElementById("toast");
+
+  if (!toast) {
+    console.log(message);
+    return;
+  }
+
+  toast.textContent = message;
+  toast.classList.add("show");
+
+  clearTimeout(showToast.timeout);
+
+  showToast.timeout = setTimeout(() => {
+    toast.classList.remove("show");
+  }, 2800);
+}
+
+/* -------------------------
+   INITIALIZE APP
+------------------------- */
+
+function initializeApp() {
   renderDashboard();
   renderPlan();
   renderTrainingPlan();
-  renderHistory();
-}
+  renderProgress();
 
-// ADD EXERCISE TO TODAY'S PLAN
+  const status = document.getElementById("storageStatus");
 
-function openExercise(id) {
-  const ex = exercises.find(e => e.id === id);
-  if (!ex) return;
-
-  currentExercise = ex;
-
-  const video = ex.video
-    ? `<video controls playsinline src="${escapeHtml(ex.video)}"></video>`
-    : `<div class="play-symbol">▶</div>
-       <span>Film demonstracyjny zostanie dodany</span>`;
-
-  $("#modalContent").innerHTML = `
-    <p class="eyebrow">
-      ${escapeHtml(ex.category)} · ${escapeHtml(ex.level)}
-    </p>
-
-    <h2 id="modalTitle">${escapeHtml(ex.name)}</h2>
-
-    <p class="description">
-      ${escapeHtml(ex.description)}
-    </p>
-
-    <div class="video-placeholder">${video}</div>
-
-    <h3>Jak wykonać ćwiczenie?</h3>
-
-    <ol class="instruction-list">
-      ${ex.steps.map(s => `<li>${escapeHtml(s)}</li>`).join("")}
-    </ol>
-
-    <h3>Dodaj do planu</h3>
-
-    <form id="resultForm" class="result-form">
-
-      <div class="field">
-        <label for="weight">Ciężar (kg), jeśli dotyczy</label>
-        <input id="weight" type="number" min="0"
-          step="0.5" placeholder="Opcjonalnie">
-      </div>
-
-      <div class="field">
-        <label for="sets">Serie</label>
-        <input id="sets" type="number" min="1"
-          placeholder="Liczba serii" required>
-      </div>
-
-      <div class="field">
-        <label for="reps">Powtórzenia</label>
-        <input id="reps" type="text"
-          placeholder="Liczba powtórzeń" required>
-      </div>
-
-      <div class="field full">
-        <label for="notes">Notatki (opcjonalnie)</label>
-        <textarea id="notes"
-          placeholder="Dodatkowe informacje"></textarea>
-      </div>
-
-      <div class="field full">
-        <button class="primary-button" type="submit">
-          Dodaj do planu
-        </button>
-      </div>
-    </form>
-  `;
-
-  $("#exerciseModal").classList.add("open");
-  $("#exerciseModal").setAttribute("aria-hidden", "false");
-
-  $("#resultForm").addEventListener("submit", e => {
-    e.preventDefault();
-
-    const weight = $("#weight").value;
-    const sets = $("#sets").value;
-    const reps = $("#reps").value.trim();
-
-    if (!sets || !reps) {
-      toast("Uzupełnij serie i powtórzenia.");
-      return;
-    }
-
-    const parsedWeight =
-      weight.trim() === "" ? null : Number(weight);
-
-    if (parsedWeight !== null &&
-        (!Number.isFinite(parsedWeight) || parsedWeight < 0)) {
-      toast("Podaj prawidłowy ciężar.");
-      return;
-    }
-
-    trainingPlan.push({
-      id: window.crypto?.randomUUID
-        ? window.crypto.randomUUID()
-        : String(Date.now()) + Math.random().toString(16).slice(2),
-      exerciseId: ex.id,
-      exerciseName: ex.name,
-      category: ex.category,
-      weight: parsedWeight,
-      sets: Number(sets),
-      reps: reps,
-      notes: $("#notes").value.trim(),
-      date: todayKey()
-    });
-
-    saveLocal();
-    renderAll();
-    closeModal();
-
-    toast("Ćwiczenie dodano do dzisiejszego planu.");
-  });
-}
-
-// EDIT AN EXERCISE IN THE PLAN
-
-function editPlanItem(id) {
-  const item = trainingPlan.find(
-    entry => String(entry.id) === String(id)
-  );
-  if (!item) return;
-
-  const sets = prompt("Liczba serii:", item.sets);
-  if (sets === null) return;
-
-  const reps = prompt("Powtórzenia:", item.reps);
-  if (reps === null) return;
-
-  const weight = prompt(
-    "Ciężar (kg), zostaw puste jeśli nie dotyczy:",
-    item.weight ?? ""
-  );
-  if (weight === null) return;
-
-  const notes = prompt("Notatki:", item.notes || "");
-  if (notes === null) return;
-
-  const parsedWeight =
-    weight.trim() === "" ? null : Number(weight);
-
-  if (parsedWeight !== null &&
-      (!Number.isFinite(parsedWeight) || parsedWeight < 0)) {
-    toast("Podaj prawidłowy ciężar.");
-    return;
+  if (status) {
+    status.textContent = "Wyniki zapisują się automatycznie";
   }
-
-  if (!sets.trim() || !Number.isFinite(Number(sets)) ||
-      Number(sets) < 1 || !reps.trim()) {
-    toast("Podaj prawidłową liczbę serii i powtórzenia.");
-    return;
-  }
-
-  item.sets = Number(sets);
-  item.reps = reps.trim();
-  item.weight = parsedWeight;
-  item.notes = notes.trim();
-
-  saveLocal();
-  renderAll();
-  toast("Ćwiczenie zaktualizowano.");
 }
 
-// DELETE AN EXERCISE FROM THE PLAN
-
-function deletePlanItem(id) {
-  const item = trainingPlan.find(
-    entry => String(entry.id) === String(id)
-  );
-  if (!item) return;
-
-  if (!confirm(
-    `Czy usunąć "${item.exerciseName}" z planu treningowego?`
-  )) return;
-
-  trainingPlan = trainingPlan.filter(
-    entry => String(entry.id) !== String(id)
-  );
-
-  saveLocal();
-  renderAll();
-  toast("Ćwiczenie usunięto z planu.");
-}
-
-// MODAL AND NAVIGATION
-
-function closeModal() {
-  $("#exerciseModal").classList.remove("open");
-  $("#exerciseModal").setAttribute("aria-hidden", "true");
-}
-
-function showView(view) {
-  document.querySelectorAll(".view").forEach(v =>
-    v.classList.remove("active")
-  );
-
-  const target = $("#" + view + "View");
-  if (!target) return;
-
-  target.classList.add("active");
-
-  document.querySelectorAll(".nav-link").forEach(b =>
-    b.classList.toggle("active", b.dataset.view === view)
-  );
-
-  window.scrollTo({ top: 0, behavior: "smooth" });
-}
-
-// EVENT HANDLERS
-
-document.addEventListener("click", e => {
-  const editButton = e.target.closest("[data-edit-plan]");
-  if (editButton) {
-    editPlanItem(editButton.dataset.editPlan);
-    return;
-  }
-
-  const deleteButton = e.target.closest("[data-delete-plan]");
-  if (deleteButton) {
-    deletePlanItem(deleteButton.dataset.deletePlan);
-    return;
-  }
-
-  const card = e.target.closest("[data-exercise]");
-  if (card) {
-    openExercise(card.dataset.exercise);
-    return;
-  }
-
-  const nav = e.target.closest("[data-view]");
-  if (nav) {
-    showView(nav.dataset.view);
-    return;
-  }
-
-  const go = e.target.closest("[data-go]");
-  if (go) showView(go.dataset.go);
-});
-
-if ($("#closeModal")) {
-  $("#closeModal").addEventListener("click", closeModal);
-}
-
-if ($("#exerciseModal")) {
-  $("#exerciseModal").addEventListener("click", e => {
-    if (e.target.id === "exerciseModal") closeModal();
-  });
-}
-
-document.addEventListener("keydown", e => {
-  if (e.key === "Escape" && $("#exerciseModal")) closeModal();
-});
-
-if ($("#exerciseSearch")) {
-  $("#exerciseSearch").addEventListener("input", renderPlan);
-}
-
-if ($("#categoryFilter")) {
-  $("#categoryFilter").addEventListener("change", renderPlan);
-}
-
-if ($("#todayLabel")) {
-  $("#todayLabel").textContent = datePL();
-}
-
-if ($("#year")) {
-  $("#year").textContent = new Date().getFullYear();
-}
-
-setLocalStatus();
-renderAll();
+document.addEventListener("DOMContentLoaded", initializeApp);
