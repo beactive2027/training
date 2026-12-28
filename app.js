@@ -44,7 +44,7 @@ const exercises = [
     category: "Klatka piersiowa",
     description: "Pompki wykonywane z dłońmi opartymi na stabilnym podwyższeniu.",
     sets: 2, reps: "8–12",
-    equipment: "Stabilne podwyższenie", mediaUrl: "", mediaType: "image",
+    equipment: "Stabilne podwyższenie", mediaUrl: "pushup.png", mediaType: "image",
     steps: [
       "Oprzyj dłonie na stabilnym podwyższeniu, mniej więcej na szerokość barków.",
       "Odsuń stopy do tyłu i utrzymuj ciało w jednej linii.",
@@ -59,7 +59,7 @@ const exercises = [
     category: "Nogi",
     description: "Kontrolowane siadanie na krześle i powrót do pozycji stojącej.",
     sets: 2, reps: "8–12",
-    equipment: "Stabilne krzesło", mediaUrl: "", mediaType: "image",
+    equipment: "Stabilne krzesło", mediaUrl: "squat.png", mediaType: "image",
     steps: [
       "Stań przed stabilnym krzesłem.",
       "Ustaw stopy mniej więcej na szerokość bioder.",
@@ -74,7 +74,7 @@ const exercises = [
     category: "Plecy",
     description: "Przyciąganie gumy oporowej w kierunku tułowia w pozycji siedzącej.",
     sets: 2, reps: "10–12",
-    equipment: "Guma oporowa", mediaUrl: "", mediaType: "image",
+    equipment: "Guma oporowa", mediaUrl: "row.png", mediaType: "image",
     steps: [
       "Usiądź wygodnie z wyprostowanymi plecami.",
       "Umieść gumę wokół stóp, upewniając się, że jest stabilna.",
@@ -89,7 +89,7 @@ const exercises = [
     category: "Barki i ramiona",
     description: "Lekkie wyciskanie hantli w pozycji siedzącej.",
     sets: 2, reps: "8–10",
-    equipment: "Lekkie hantle", mediaUrl: "", mediaType: "image",
+    equipment: "Lekkie hantle", mediaUrl: "arnold.png", mediaType: "image",
     steps: [
       "Usiądź wygodnie z plecami w stabilnej pozycji.",
       "Trzymaj lekkie hantle na wysokości klatki piersiowej.",
@@ -107,7 +107,7 @@ const exercises = [
     sets: 2,
     reps: "8–12",
     equipment: "Lekkie hantle",
-    mediaUrl: "",
+    mediaUrl: "bicepcurls.png",
     mediaType: "image",
     steps: [
       "Stań lub usiądź w wygodnej, stabilnej pozycji.",
@@ -124,7 +124,7 @@ const exercises = [
     category: "Całe ciało",
     description: "Spokojne zakończenie treningu: 2–3 minuty lekkiej jazdy na rowerze i 1–2 minuty naturalnego oddychania.",
     sets: 1, reps: "3–5 min", duration: "3–5 min",
-    equipment: "Rower stacjonarny", mediaUrl: "", mediaType: "image",
+    equipment: "Rower stacjonarny", mediaUrl: "cooldown.png", mediaType: "image",
     steps: [
       "Przez 2–3 minuty pedałuj bardzo lekko na rowerze stacjonarnym.",
       "Następnie zatrzymaj się i przyjmij wygodną pozycję.",
