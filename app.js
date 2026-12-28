@@ -15,7 +15,7 @@ const exercises = [
     category: "Całe ciało",
     description: "Spokojna jazda na rowerze stacjonarnym przez około 3 minuty.",
     sets: 1, reps: "3 min", duration: "3 min",
-    equipment: "Rower stacjonarny", mediaUrl: "", mediaType: "image",
+    equipment: "Rower stacjonarny", mediaUrl: "rower-stacjonarny.png", mediaType: "image",
     steps: [
       "Usiądź wygodnie na rowerze stacjonarnym.",
       "Ustaw niski poziom oporu.",
