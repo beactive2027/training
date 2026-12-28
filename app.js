@@ -1,7 +1,7 @@
 
 /* =========================================================
-   ACTIVE 2027 — Complete application
-   Local storage, exercise library, instructions and planner
+   ACTIVE 2027
+   Complete training application
    ========================================================= */
 
 const STORAGE_KEYS = {
@@ -9,10 +9,7 @@ const STORAGE_KEYS = {
   plan: "dtb_training_plan"
 };
 
-/* =========================================================
-   EXERCISE LIBRARY
-   Add an image or video URL to mediaUrl whenever available.
-   ========================================================= */
+/* ===================== EXERCISES ===================== */
 
 const exercises = [
   {
@@ -30,7 +27,7 @@ const exercises = [
       "Usiądź wygodnie na rowerze stacjonarnym.",
       "Ustaw niski poziom oporu.",
       "Rozpocznij spokojną jazdę w komfortowym tempie.",
-      "Utrzymuj równy, swobodny oddech przez około 3 minuty."
+      "Utrzymuj swobodny oddech przez około 3 minuty."
     ]
   },
   {
@@ -65,7 +62,7 @@ const exercises = [
     steps: [
       "Oprzyj dłonie na stabilnym podwyższeniu, mniej więcej na szerokość barków.",
       "Odsuń stopy do tyłu i utrzymuj ciało w jednej linii.",
-      "Powoli uginaj łokcie i opuszczaj klatkę piersiową w kierunku podwyższenia.",
+      "Powoli uginaj łokcie i opuszczaj klatkę piersiową.",
       "Zatrzymaj ruch, zanim stracisz prawidłową pozycję.",
       "Spokojnie wyprostuj ramiona i wróć do pozycji początkowej."
     ]
@@ -128,7 +125,7 @@ const exercises = [
     id: "general-cooldown",
     name: "Schłodzenie i kontrolowany oddech",
     category: "Całe ciało",
-    description: "Spokojne zakończenie treningu poprzez lekką jazdę na rowerze i naturalne oddychanie.",
+    description: "Spokojne zakończenie treningu: 2–3 minuty lekkiej jazdy na rowerze i 1–2 minuty naturalnego oddychania.",
     sets: 1,
     reps: "3–5 min",
     duration: "3–5 min",
@@ -145,16 +142,13 @@ const exercises = [
   }
 ];
 
-/* =========================================================
-   STORAGE
-   ========================================================= */
+/* ===================== STORAGE ===================== */
 
 function readStorage(key, fallback = []) {
   try {
     const value = JSON.parse(localStorage.getItem(key));
     return value ?? fallback;
-  } catch (error) {
-    console.error("Błąd odczytu danych:", error);
+  } catch {
     return fallback;
   }
 }
@@ -164,7 +158,7 @@ function saveStorage(key, value) {
     localStorage.setItem(key, JSON.stringify(value));
     updateStorageStatus(true);
   } catch (error) {
-    console.error("Błąd zapisu danych:", error);
+    console.error(error);
     updateStorageStatus(false);
   }
 }
@@ -183,20 +177,19 @@ function saveLogs() {
   saveStorage(STORAGE_KEYS.logs, logs);
 }
 
-/* =========================================================
-   HELPERS
-   ========================================================= */
+/* ===================== HELPERS ===================== */
 
 function createId() {
   return `${Date.now()}-${Math.random().toString(36).slice(2, 9)}`;
 }
 
 function todayString() {
-  const date = new Date();
-  const year = date.getFullYear();
-  const month = String(date.getMonth() + 1).padStart(2, "0");
-  const day = String(date.getDate()).padStart(2, "0");
-  return `${year}-${month}-${day}`;
+  const d = new Date();
+  return [
+    d.getFullYear(),
+    String(d.getMonth() + 1).padStart(2, "0"),
+    String(d.getDate()).padStart(2, "0")
+  ].join("-");
 }
 
 function formatDate(value) {
@@ -225,9 +218,21 @@ function escapeHTML(value) {
   })[character]);
 }
 
-/* =========================================================
-   STATUS INDICATOR
-   ========================================================= */
+function defaultSetDetails(entry) {
+  if (Array.isArray(entry.setDetails) && entry.setDetails.length) {
+    return entry.setDetails;
+  }
+
+  const count = Math.max(1, Number(entry.sets) || 1);
+  const reps = entry.duration || entry.reps || 10;
+
+  return Array.from({ length: count }, () => ({
+    reps,
+    weight: entry.weight || ""
+  }));
+}
+
+/* ===================== STATUS ===================== */
 
 function updateStorageStatus(success) {
   const dot = document.getElementById("syncDot");
@@ -249,18 +254,14 @@ function updateStorageStatus(success) {
   }
 }
 
-/* =========================================================
-   NAVIGATION
-   ========================================================= */
+/* ===================== NAVIGATION ===================== */
 
 function showView(view) {
   document.querySelectorAll(".view").forEach(section => {
     section.classList.remove("active");
   });
 
-  const target = document.getElementById(`${view}View`);
-
-  if (target) target.classList.add("active");
+  document.getElementById(`${view}View`)?.classList.add("active");
 
   document.querySelectorAll("[data-view]").forEach(button => {
     button.classList.toggle("active", button.dataset.view === view);
@@ -273,17 +274,14 @@ function showView(view) {
 }
 
 document.addEventListener("click", event => {
-  const navigation = event.target.closest("[data-view]");
-  const goButton = event.target.closest("[data-go]");
+  const nav = event.target.closest("[data-view]");
+  const go = event.target.closest("[data-go]");
 
-  if (navigation) showView(navigation.dataset.view);
-  if (goButton) showView(goButton.dataset.go);
+  if (nav) showView(nav.dataset.view);
+  if (go) showView(go.dataset.go);
 });
 
-/* =========================================================
-   TRAINING GUIDANCE
-   Inserted directly below the exercise page heading.
-   ========================================================= */
+/* ===================== TRAINING GUIDANCE ===================== */
 
 function renderTrainingGuidance() {
   const heading = document.querySelector("#listView .page-heading");
@@ -300,24 +298,20 @@ function renderTrainingGuidance() {
 
   guidance.innerHTML = `
     <h3>Jak zaplanować trening?</h3>
-
     <p>
       <strong>Trening całego ciała (Full Body):</strong>
       Dobry plan obejmuje ćwiczenia angażujące wszystkie główne partie
       mięśniowe. Po takim treningu warto przeznaczyć 1–2 dni na regenerację.
     </p>
-
     <p>
       <strong>Trening dzielony (Push–Pull–Legs):</strong>
       Możesz również podzielić treningi na krótsze sesje:
     </p>
-
     <ul>
       <li><strong>Push:</strong> klatka piersiowa, barki i triceps.</li>
       <li><strong>Pull:</strong> plecy i biceps.</li>
       <li><strong>Legs:</strong> nogi.</li>
     </ul>
-
     <p>
       Wybierz sposób treningu, który najlepiej odpowiada Twojemu
       poziomowi energii, dostępnemu czasowi i możliwościom regeneracji.
@@ -325,10 +319,7 @@ function renderTrainingGuidance() {
   `;
 }
 
-/* =========================================================
-   EXERCISE LIBRARY
-   Original CSS classes restored: exercise-row
-   ========================================================= */
+/* ===================== EXERCISE LIBRARY ===================== */
 
 function renderPlan() {
   const container = document.getElementById("exerciseList");
@@ -347,151 +338,55 @@ function renderPlan() {
       exercise.category.toLowerCase().includes(search);
 
     const matchesCategory =
-      category === "all" || exercise.category === category;
+      category === "all" ||
+      category === exercise.category;
 
     return matchesSearch && matchesCategory;
   });
 
   if (!filtered.length) {
     container.innerHTML = `
-      <div class="empty-state">
-        Nie znaleziono ćwiczeń.
-      </div>
+      <div class="empty-state">Nie znaleziono ćwiczeń.</div>
     `;
-    return;
-  }
-
-  container.innerHTML = filtered.map((exercise, index) => `
-    <article
-      class="exercise-row"
-      data-open-exercise="${escapeHTML(exercise.id)}"
-      tabindex="0"
-      role="button"
-      aria-label="Otwórz ćwiczenie ${escapeHTML(exercise.name)}"
-    >
-      <div class="exercise-thumb">
-        ${exercise.duration ? "◷" : "↗"}
-      </div>
-
-      <div>
-        <h3>${escapeHTML(exercise.name)}</h3>
-        <p>
-          ${escapeHTML(exercise.category)}
-          ·
-          ${
-            exercise.duration
+  } else {
+    container.innerHTML = filtered.map((exercise, index) => `
+      <article
+        class="exercise-row"
+        data-open-exercise="${escapeHTML(exercise.id)}"
+        tabindex="0"
+        role="button"
+        aria-label="Otwórz ćwiczenie ${escapeHTML(exercise.name)}"
+      >
+        <div class="exercise-thumb">
+          ${exercise.duration ? "◷" : "↗"}
+        </div>
+        <div class="exercise-row-info">
+          <h3>${escapeHTML(exercise.name)}</h3>
+          <p>
+            ${escapeHTML(exercise.category)}
+            ·
+            ${exercise.duration
               ? escapeHTML(exercise.duration)
               : `${exercise.sets} serie · ${escapeHTML(exercise.reps)} powtórzeń`
-          }
-        </p>
-      </div>
-
-      <span class="arrow">→</span>
-    </article>
-  `).join("");
+            }
+          </p>
+        </div>
+        <span class="arrow">→</span>
+      </article>
+    `).join("");
+  }
 
   renderTrainingGuidance();
 }
 
-document.getElementById("exerciseSearch")?.addEventListener(
-  "input",
-  renderPlan
-);
+document.getElementById("exerciseSearch")?.addEventListener("input", renderPlan);
+document.getElementById("categoryFilter")?.addEventListener("change", renderPlan);
 
-document.getElementById("categoryFilter")?.addEventListener(
-  "change",
-  renderPlan
-);
+/* ===================== MODAL ===================== */
 
-/* =========================================================
-   EXERCISE MODAL
-   Space for a future image or video.
-   ========================================================= */
-
-function openExerciseModal(exerciseId) {
-  const exercise = exercises.find(item => item.id === exerciseId);
-  if (!exercise) return;
-
+function openModal() {
   const backdrop = document.getElementById("exerciseModal");
-  const content = document.getElementById("modalContent");
-
-  if (!backdrop || !content) return;
-
-  let mediaContent = `
-    <div class="video-placeholder">
-      <div style="text-align:center;padding:20px">
-        <div style="font-size:38px;margin-bottom:12px">▧</div>
-        <strong>Miejsce na ilustrację lub film</strong>
-        <p style="font-size:11px;color:#b8cfc0;margin-top:8px">
-          Materiał instruktażowy będzie dostępny tutaj.
-        </p>
-      </div>
-    </div>
-  `;
-
-  if (exercise.mediaUrl) {
-    if (exercise.mediaType === "video") {
-      mediaContent = `
-        <div class="video-placeholder">
-          <video controls playsinline>
-            <source src="${escapeHTML(exercise.mediaUrl)}">
-            Twoja przeglądarka nie obsługuje tego filmu.
-          </video>
-        </div>
-      `;
-    } else {
-      mediaContent = `
-        <div class="video-placeholder" style="background:#f1f5f2">
-          <img
-            src="${escapeHTML(exercise.mediaUrl)}"
-            alt="${escapeHTML(exercise.name)}"
-            style="width:100%;height:100%;object-fit:contain"
-          >
-        </div>
-      `;
-    }
-  }
-
-  content.innerHTML = `
-    <p class="eyebrow">${escapeHTML(exercise.category)}</p>
-
-    <h2 id="modalTitle">${escapeHTML(exercise.name)}</h2>
-
-    <p class="description">
-      ${escapeHTML(exercise.description)}
-    </p>
-
-    ${mediaContent}
-
-    <h3>Jak wykonać ćwiczenie?</h3>
-
-    <ol class="instruction-list">
-      ${exercise.steps.map(step => `
-        <li>${escapeHTML(step)}</li>
-      `).join("")}
-    </ol>
-
-    <h3>Plan ćwiczenia</h3>
-
-    <div class="prescription">
-      ${
-        exercise.duration
-          ? `<span>Czas: ${escapeHTML(exercise.duration)}</span>`
-          : `
-            <span>${exercise.sets} serie</span>
-            <span>${escapeHTML(exercise.reps)} powtórzeń</span>
-          `
-      }
-      <span>${escapeHTML(exercise.equipment)}</span>
-    </div>
-
-    <button
-      class="primary-button"
-      data-add-exercise="${escapeHTML(exercise.id)}"
-    >
-      + Dodaj do planu
-    </button>
-  `;
+  if (!backdrop) return;
 
   backdrop.classList.add("open");
   backdrop.setAttribute("aria-hidden", "false");
@@ -507,19 +402,11 @@ function closeExerciseModal() {
   document.body.style.overflow = "";
 }
 
-document.getElementById("closeModal")?.addEventListener(
-  "click",
-  closeExerciseModal
-);
+document.getElementById("closeModal")?.addEventListener("click", closeExerciseModal);
 
-document.getElementById("exerciseModal")?.addEventListener(
-  "click",
-  event => {
-    if (event.target.id === "exerciseModal") {
-      closeExerciseModal();
-    }
-  }
-);
+document.getElementById("exerciseModal")?.addEventListener("click", event => {
+  if (event.target.id === "exerciseModal") closeExerciseModal();
+});
 
 document.addEventListener("keydown", event => {
   if (event.key === "Escape") closeExerciseModal();
@@ -533,15 +420,87 @@ document.addEventListener("keydown", event => {
   }
 });
 
-/* =========================================================
-   ADD EXERCISES TO THE PLAN
-   ========================================================= */
+/* ===================== EXERCISE DETAILS ===================== */
+
+function openExerciseModal(exerciseId) {
+  const exercise = exercises.find(item => item.id === exerciseId);
+  if (!exercise) return;
+
+  const content = document.getElementById("modalContent");
+  if (!content) return;
+
+  let media = `
+    <div class="video-placeholder">
+      <div class="media-empty">
+        <span>▧</span>
+        <strong>Miejsce na ilustrację lub film</strong>
+        <p>Materiał instruktażowy będzie dostępny tutaj.</p>
+      </div>
+    </div>
+  `;
+
+  if (exercise.mediaUrl) {
+    if (exercise.mediaType === "video") {
+      media = `
+        <div class="video-placeholder">
+          <video controls playsinline>
+            <source src="${escapeHTML(exercise.mediaUrl)}">
+          </video>
+        </div>
+      `;
+    } else {
+      media = `
+        <div class="video-placeholder image-media">
+          <img src="${escapeHTML(exercise.mediaUrl)}"
+               alt="${escapeHTML(exercise.name)}">
+        </div>
+      `;
+    }
+  }
+
+  content.innerHTML = `
+    <p class="eyebrow">${escapeHTML(exercise.category)}</p>
+    <h2 id="modalTitle">${escapeHTML(exercise.name)}</h2>
+    <p class="description">${escapeHTML(exercise.description)}</p>
+
+    ${media}
+
+    <h3>Jak wykonać ćwiczenie?</h3>
+    <ol class="instruction-list">
+      ${exercise.steps.map(step => `<li>${escapeHTML(step)}</li>`).join("")}
+    </ol>
+
+    <h3>Plan ćwiczenia</h3>
+    <div class="prescription">
+      ${
+        exercise.duration
+          ? `<span>Czas: ${escapeHTML(exercise.duration)}</span>`
+          : `
+            <span>${exercise.sets} serie</span>
+            <span>${escapeHTML(exercise.reps)} powtórzeń</span>
+          `
+      }
+      <span>${escapeHTML(exercise.equipment)}</span>
+    </div>
+
+    <button class="primary-button modal-add-button"
+      data-add-exercise="${escapeHTML(exercise.id)}">
+      + Dodaj do planu
+    </button>
+  `;
+
+  openModal();
+}
+
+/* ===================== ADD EXERCISES ===================== */
 
 let selectedDateForNewExercise = null;
 
 function addExerciseToDate(exerciseId, date) {
   const exercise = exercises.find(item => item.id === exerciseId);
   if (!exercise) return;
+
+  const repetitions = exercise.duration || (parseInt(exercise.reps, 10) || 10);
 
   trainingPlan.push({
     id: createId(),
@@ -551,6 +510,10 @@ function addExerciseToDate(exerciseId, date) {
     sets: exercise.sets,
     reps: exercise.reps,
     duration: exercise.duration || "",
+    setDetails: Array.from(
+      { length: exercise.sets || 1 },
+      () => ({ reps: repetitions, weight: "" })
+    ),
     weight: "",
     notes: "",
     date
@@ -560,27 +523,22 @@ function addExerciseToDate(exerciseId, date) {
   renderTrainingPlan();
   renderDashboard();
   renderProgress();
-
   showToast(`${exercise.name} dodano do planu.`);
 }
 
-function addExerciseToToday(exerciseId) {
-  addExerciseToDate(exerciseId, todayString());
-}
-
 document.addEventListener("click", event => {
-  const card = event.target.closest("[data-open-exercise]");
   const addButton = event.target.closest("[data-add-exercise]");
+  const card = event.target.closest("[data-open-exercise]");
 
   if (addButton) {
     event.preventDefault();
 
-    const exerciseId = addButton.dataset.addExercise;
+    const id = addButton.dataset.addExercise;
     const date = selectedDateForNewExercise || todayString();
 
     selectedDateForNewExercise = null;
     closeExerciseModal();
-    addExerciseToDate(exerciseId, date);
+    addExerciseToDate(id, date);
     return;
   }
 
@@ -589,9 +547,7 @@ document.addEventListener("click", event => {
   }
 });
 
-/* =========================================================
-   DASHBOARD EXERCISE CARDS
-   ========================================================= */
+/* ===================== DASHBOARD CARDS ===================== */
 
 function renderDashboardExercises() {
   const container = document.getElementById("dashboardExercises");
@@ -608,26 +564,20 @@ function renderDashboardExercises() {
         <span class="category-tag">${escapeHTML(exercise.category)}</span>
         <span class="card-number">0${index + 1}</span>
       </div>
-
       <h3>${escapeHTML(exercise.name)}</h3>
       <p>${escapeHTML(exercise.description)}</p>
-
       <div class="card-bottom">
-        <span>
-          ${exercise.duration
-            ? escapeHTML(exercise.duration)
-            : `${exercise.sets} serie · ${escapeHTML(exercise.reps)}`
-          }
-        </span>
+        <span>${exercise.duration
+          ? escapeHTML(exercise.duration)
+          : `${exercise.sets} serie · ${escapeHTML(exercise.reps)}`
+        }</span>
         <b>Zobacz szczegóły →</b>
       </div>
     </article>
   `).join("");
 }
 
-/* =========================================================
-   TRAINING PLAN — MONTHS AND EXPANDABLE DAYS
-   ========================================================= */
+/* ===================== TRAINING PLAN ===================== */
 
 function renderTrainingPlan() {
   const container = document.getElementById("trainingPlanList");
@@ -635,9 +585,9 @@ function renderTrainingPlan() {
 
   if (!trainingPlan.length) {
     container.innerHTML = `
-      <div class="empty-state">
+      <div class="empty-state plan-empty">
         <h3>Twój plan jest jeszcze pusty</h3>
-        <p>Przejdź do listy ćwiczeń i dodaj pierwsze ćwiczenia.</p>
+        <p>Dodaj ćwiczenia z listy, aby zaplanować trening.</p>
         <button class="primary-button" data-go="list">
           Zobacz ćwiczenia
         </button>
@@ -646,159 +596,228 @@ function renderTrainingPlan() {
     return;
   }
 
-  const groupedByDate = {};
+  const byDate = {};
 
   trainingPlan.forEach(entry => {
-    if (!groupedByDate[entry.date]) groupedByDate[entry.date] = [];
-    groupedByDate[entry.date].push(entry);
+    if (!byDate[entry.date]) byDate[entry.date] = [];
+    byDate[entry.date].push(entry);
   });
 
-  const dates = Object.keys(groupedByDate).sort(
-    (a, b) => b.localeCompare(a)
-  );
-
-  const groupedByMonth = {};
+  const dates = Object.keys(byDate).sort((a, b) => b.localeCompare(a));
+  const byMonth = {};
 
   dates.forEach(date => {
     const month = date.slice(0, 7);
-    if (!groupedByMonth[month]) groupedByMonth[month] = [];
-    groupedByMonth[month].push(date);
+    if (!byMonth[month]) byMonth[month] = [];
+    byMonth[month].push(date);
   });
 
-  container.innerHTML = Object.entries(groupedByMonth)
-    .map(([month, monthDates]) => `
-      <section class="training-month">
-        <h2 class="training-month-title">
-          ${escapeHTML(formatMonth(month))}
-        </h2>
-
-        <div class="training-month-days">
-          ${monthDates.map(date => {
-            const entries = groupedByDate[date];
-
-            return `
-              <details
-                class="training-day"
-                ${date === dates[0] ? "open" : ""}
-              >
-                <summary class="training-day-summary">
-                  <div class="training-day-info">
-                    <span class="training-day-date">
-                      ${escapeHTML(formatDate(date))}
-                    </span>
-                    <span class="training-day-count">
-                      ${entries.length}
-                      ${entries.length === 1 ? "ćwiczenie" : "ćwiczenia"}
-                    </span>
-                  </div>
-
-                  <div class="training-day-actions">
-                    <button
-                      type="button"
-                      class="btn btn-secondary btn-small"
-                      data-export-date="${date}"
-                    >
-                      Pobierz PDF
-                    </button>
-                    <span class="training-chevron">⌄</span>
-                  </div>
-                </summary>
-
-                <div class="training-day-content">
-                  ${entries.map(entry => `
-                    <article class="planned-exercise">
-                      <div class="planned-exercise-main">
-                        <h3>${escapeHTML(entry.name)}</h3>
-
-                        <span class="exercise-category">
-                          ${escapeHTML(entry.category || "")}
-                        </span>
-
-                        <div class="planned-exercise-details">
-                          ${
-                            entry.duration
-                              ? `<span>${escapeHTML(entry.duration)}</span>`
-                              : `
-                                <span>${escapeHTML(entry.sets)} serie</span>
-                                <span>${escapeHTML(entry.reps)} powtórzeń</span>
-                              `
-                          }
-
-                          ${entry.weight ? `
-                            <span>Ciężar: ${escapeHTML(entry.weight)}</span>
-                          ` : ""}
-                        </div>
-
-                        ${entry.notes ? `
-                          <p class="planned-exercise-notes">
-                            ${escapeHTML(entry.notes)}
-                          </p>
-                        ` : ""}
-                      </div>
-
-                      <div class="planned-exercise-actions">
-                        <button
-                          class="btn btn-secondary btn-small"
-                          data-edit-entry="${escapeHTML(entry.id)}"
-                        >
-                          Edytuj
-                        </button>
-
-                        <button
-                          class="btn btn-danger btn-small"
-                          data-delete-entry="${escapeHTML(entry.id)}"
-                        >
-                          Usuń
-                        </button>
-                      </div>
-                    </article>
-                  `).join("")}
-
-                  <button
-                    class="btn btn-secondary add-more-button"
-                    data-add-to-date="${date}"
-                  >
-                    + Dodaj kolejne ćwiczenie
-                  </button>
-                </div>
-              </details>
-            `;
-          }).join("")}
+  container.innerHTML = Object.entries(byMonth).map(([month, monthDates]) => `
+    <section class="training-month">
+      <div class="training-month-heading">
+        <div>
+          <p class="eyebrow">HISTORIA TRENINGÓW</p>
+          <h2>${escapeHTML(formatMonth(month))}</h2>
         </div>
-      </section>
-    `).join("");
+        <span class="month-count">${monthDates.length} ${
+          monthDates.length === 1 ? "trening" : "dni treningowych"
+        }</span>
+      </div>
+
+      <div class="training-month-days">
+        ${monthDates.map(date => `
+          <details class="training-day" ${date === dates[0] ? "open" : ""}>
+            <summary class="training-day-summary">
+              <div class="training-day-info">
+                <span class="training-day-date">${escapeHTML(formatDate(date))}</span>
+                <span class="training-day-count">
+                  ${byDate[date].length}
+                  ${byDate[date].length === 1 ? "ćwiczenie" : "ćwiczenia"}
+                </span>
+              </div>
+
+              <div class="training-day-actions">
+                <button type="button" class="plan-button pdf-button"
+                  data-export-date="${date}">
+                  Pobierz PDF
+                </button>
+                <span class="training-chevron">⌄</span>
+              </div>
+            </summary>
+
+            <div class="training-day-content">
+              ${byDate[date].map(entry => {
+                const sets = defaultSetDetails(entry);
+
+                return `
+                  <article class="planned-exercise">
+                    <div class="planned-exercise-main">
+                      <span class="exercise-category">${escapeHTML(entry.category || "")}</span>
+                      <h3>${escapeHTML(entry.name)}</h3>
+
+                      <div class="planned-sets">
+                        ${sets.map((set, index) => `
+                          <span>
+                            Seria ${index + 1}: ${escapeHTML(set.reps)}
+                            ${set.weight ? ` · ${escapeHTML(set.weight)} kg` : ""}
+                          </span>
+                        `).join("")}
+                      </div>
+
+                      ${entry.notes ? `
+                        <p class="planned-exercise-notes">
+                          ${escapeHTML(entry.notes)}
+                        </p>
+                      ` : ""}
+                    </div>
+
+                    <div class="planned-exercise-actions">
+                      <button class="plan-button"
+                        data-edit-entry="${escapeHTML(entry.id)}">
+                        Edytuj
+                      </button>
+                      <button class="plan-button delete-button"
+                        data-delete-entry="${escapeHTML(entry.id)}">
+                        Usuń
+                      </button>
+                    </div>
+                  </article>
+                `;
+              }).join("")}
+
+              <button class="add-more-button" data-add-to-date="${date}">
+                + Dodaj kolejne ćwiczenie
+              </button>
+            </div>
+          </details>
+        `).join("")}
+      </div>
+    </section>
+  `).join("");
 }
 
-/* =========================================================
-   EDIT AND DELETE PLAN ENTRIES
-   ========================================================= */
+/* ===================== SET EDITOR ===================== */
+
+function createSetRow(set, index) {
+  return `
+    <div class="set-editor-row">
+      <strong class="set-number">${index + 1}</strong>
+
+      <input class="set-reps" type="number" min="1" max="100"
+        value="${escapeHTML(set.reps)}" placeholder="Powtórzenia" required>
+
+      <input class="set-weight" type="number" min="0" step="0.5"
+        value="${escapeHTML(set.weight || "")}" placeholder="kg">
+
+      <button type="button" class="remove-set-button" data-remove-set
+        aria-label="Usuń serię">×</button>
+    </div>
+  `;
+}
+
+function updateSetNumbers() {
+  document.querySelectorAll(".set-editor-row").forEach((row, index) => {
+    row.querySelector(".set-number").textContent = index + 1;
+  });
+}
 
 function editEntry(id) {
   const entry = trainingPlan.find(item => item.id === id);
   if (!entry) return;
 
-  const sets = prompt("Liczba serii:", entry.sets);
-  if (sets === null) return;
+  entry.setDetails = defaultSetDetails(entry);
 
-  const reps = prompt("Liczba powtórzeń lub czas:", entry.reps);
-  if (reps === null) return;
+  const content = document.getElementById("modalContent");
+  if (!content) return;
 
-  const weight = prompt("Ciężar (opcjonalnie):", entry.weight || "");
-  if (weight === null) return;
+  const isDuration = Boolean(entry.duration);
 
-  const notes = prompt("Notatki (opcjonalnie):", entry.notes || "");
-  if (notes === null) return;
+  content.innerHTML = `
+    <p class="eyebrow">TWÓJ PLAN TRENINGOWY</p>
+    <h2 id="modalTitle">Edytuj ćwiczenie</h2>
+    <p class="description">${escapeHTML(entry.name)}</p>
 
-  entry.sets = sets;
-  entry.reps = reps;
-  entry.weight = weight;
-  entry.notes = notes;
+    <form id="editWorkoutForm">
+      <div class="set-editor-heading">
+        <span>Seria</span>
+        <span>${isDuration ? "Czas" : "Powtórzenia"}</span>
+        <span>Ciężar (kg)</span>
+        <span></span>
+      </div>
 
-  savePlan();
-  renderTrainingPlan();
-  renderDashboard();
-  showToast("Ćwiczenie zaktualizowane.");
+      <div id="setEditorRows">
+        ${entry.setDetails.map(createSetRow).join("")}
+      </div>
+
+      <button type="button" class="add-set-button" id="addSetButton">
+        + Dodaj serię
+      </button>
+
+      <div class="field full workout-notes-field">
+        <label for="workoutNotes">Notatki</label>
+        <textarea id="workoutNotes"
+          placeholder="Dodaj notatki do ćwiczenia...">${escapeHTML(entry.notes || "")}</textarea>
+      </div>
+
+      <button type="submit" class="primary-button save-workout-button">
+        Zapisz zmiany
+      </button>
+    </form>
+  `;
+
+  openModal();
+
+  document.getElementById("addSetButton").addEventListener("click", () => {
+    const rows = document.getElementById("setEditorRows");
+    const defaultValue = isDuration ? entry.duration : (parseInt(entry.reps, 10) || 10);
+
+    rows.insertAdjacentHTML("beforeend", createSetRow({
+      reps: defaultValue,
+      weight: ""
+    }, rows.children.length));
+
+    updateSetNumbers();
+  });
+
+  content.addEventListener("click", function removeSetHandler(event) {
+    const button = event.target.closest("[data-remove-set]");
+    if (!button) return;
+
+    button.closest(".set-editor-row").remove();
+    updateSetNumbers();
+  });
+
+  document.getElementById("editWorkoutForm").addEventListener("submit", event => {
+    event.preventDefault();
+
+    const rows = [...document.querySelectorAll(".set-editor-row")];
+
+    if (!rows.length) {
+      showToast("Dodaj przynajmniej jedną serię.");
+      return;
+    }
+
+    entry.setDetails = rows.map(row => ({
+      reps: row.querySelector(".set-reps").value,
+      weight: row.querySelector(".set-weight").value
+    }));
+
+    entry.sets = entry.setDetails.length;
+    entry.reps = entry.setDetails.map(set => set.reps).join(", ");
+    entry.weight = "";
+    entry.notes = document.getElementById("workoutNotes").value;
+
+    savePlan();
+    closeExerciseModal();
+    renderTrainingPlan();
+    renderDashboard();
+    renderProgress();
+
+    showToast("Zmiany zapisane.");
+  });
 }
+
+/* ===================== DELETE / ADD TO DAY ===================== */
 
 function deleteEntry(id) {
   if (!confirm("Czy na pewno chcesz usunąć to ćwiczenie?")) return;
@@ -817,15 +836,18 @@ document.addEventListener("click", event => {
   const edit = event.target.closest("[data-edit-entry]");
   const remove = event.target.closest("[data-delete-entry]");
   const addToDate = event.target.closest("[data-add-to-date]");
+  const exportButton = event.target.closest("[data-export-date]");
 
   if (edit) {
     event.preventDefault();
     editEntry(edit.dataset.editEntry);
+    return;
   }
 
   if (remove) {
     event.preventDefault();
     deleteEntry(remove.dataset.deleteEntry);
+    return;
   }
 
   if (addToDate) {
@@ -833,12 +855,17 @@ document.addEventListener("click", event => {
     selectedDateForNewExercise = addToDate.dataset.addToDate;
     showView("list");
     showToast("Wybierz ćwiczenie, aby dodać je do wybranego dnia.");
+    return;
+  }
+
+  if (exportButton) {
+    event.preventDefault();
+    event.stopPropagation();
+    exportWorkoutPDF(exportButton.dataset.exportDate);
   }
 });
 
-/* =========================================================
-   PDF EXPORT
-   ========================================================= */
+/* ===================== PDF EXPORT ===================== */
 
 function exportWorkoutPDF(date) {
   const entries = trainingPlan.filter(item => item.date === date);
@@ -848,15 +875,24 @@ function exportWorkoutPDF(date) {
     return;
   }
 
-  const rows = entries.map((entry, index) => `
-    <article class="exercise">
-      <h2>${index + 1}. ${escapeHTML(entry.name)}</h2>
-      <p><strong>Serie:</strong> ${escapeHTML(entry.sets)}</p>
-      <p><strong>Powtórzenia / czas:</strong> ${escapeHTML(entry.reps)}</p>
-      ${entry.weight ? `<p><strong>Ciężar:</strong> ${escapeHTML(entry.weight)}</p>` : ""}
-      ${entry.notes ? `<p><strong>Notatki:</strong> ${escapeHTML(entry.notes)}</p>` : ""}
-    </article>
-  `).join("");
+  const rows = entries.map((entry, index) => {
+    const sets = defaultSetDetails(entry);
+
+    return `
+      <article class="exercise">
+        <h2>${index + 1}. ${escapeHTML(entry.name)}</h2>
+        ${sets.map((set, i) => `
+          <p>
+            <strong>Seria ${i + 1}:</strong>
+            ${escapeHTML(set.reps)}
+            ${entry.duration ? "" : "powtórzeń"}
+            ${set.weight ? ` · ${escapeHTML(set.weight)} kg` : ""}
+          </p>
+        `).join("")}
+        ${entry.notes ? `<p><strong>Notatki:</strong> ${escapeHTML(entry.notes)}</p>` : ""}
+      </article>
+    `;
+  }).join("");
 
   const printWindow = window.open("", "_blank");
 
@@ -928,28 +964,15 @@ function exportWorkoutPDF(date) {
   printWindow.document.close();
 }
 
-document.addEventListener("click", event => {
-  const button = event.target.closest("[data-export-date]");
-  if (!button) return;
-
-  event.preventDefault();
-  event.stopPropagation();
-
-  exportWorkoutPDF(button.dataset.exportDate);
-});
-
-/* =========================================================
-   DASHBOARD
-   ========================================================= */
+/* ===================== DASHBOARD ===================== */
 
 function renderDashboard() {
   const exerciseCount = document.getElementById("exerciseCount");
   const workoutCount = document.getElementById("workoutCount");
   const lastWorkout = document.getElementById("lastWorkout");
 
-  const dates = [...new Set(
-    trainingPlan.map(item => item.date)
-  )].sort((a, b) => b.localeCompare(a));
+  const dates = [...new Set(trainingPlan.map(item => item.date))]
+    .sort((a, b) => b.localeCompare(a));
 
   if (exerciseCount) exerciseCount.textContent = exercises.length;
   if (workoutCount) workoutCount.textContent = dates.length;
@@ -963,9 +986,7 @@ function renderDashboard() {
   renderDashboardExercises();
 }
 
-/* =========================================================
-   PROGRESS AND HISTORY
-   ========================================================= */
+/* ===================== PROGRESS ===================== */
 
 function renderProgress() {
   const container = document.getElementById("historyList");
@@ -973,18 +994,16 @@ function renderProgress() {
 
   if (!logs.length) {
     container.innerHTML = `
-      <p class="empty-state">
-        Nie ma jeszcze zapisanych wyników.
-      </p>
+      <p class="empty-state">Nie ma jeszcze zapisanych wyników.</p>
     `;
     return;
   }
 
-  const sortedLogs = [...logs].sort(
+  const sorted = [...logs].sort(
     (a, b) => (b.date || "").localeCompare(a.date || "")
   );
 
-  container.innerHTML = sortedLogs.map(log => `
+  container.innerHTML = sorted.map(log => `
     <div class="history-item">
       <div>
         <strong>${escapeHTML(log.name || "Ćwiczenie")}</strong>
@@ -996,19 +1015,16 @@ function renderProgress() {
         </small>
       </div>
       <span class="history-value">
-        ${log.weight ? escapeHTML(log.weight) : ""}
+        ${escapeHTML(log.weight || "")}
       </span>
     </div>
   `).join("");
 }
 
-/* =========================================================
-   TOAST
-   ========================================================= */
+/* ===================== TOAST ===================== */
 
 function showToast(message) {
   const toast = document.getElementById("toast");
-
   if (!toast) return;
 
   toast.textContent = message;
@@ -1021,9 +1037,7 @@ function showToast(message) {
   }, 2800);
 }
 
-/* =========================================================
-   INITIALIZE
-   ========================================================= */
+/* ===================== INITIALIZE ===================== */
 
 function initializeApp() {
   const todayLabel = document.getElementById("todayLabel");
@@ -1040,7 +1054,6 @@ function initializeApp() {
   if (year) year.textContent = new Date().getFullYear();
 
   updateStorageStatus(true);
-
   renderDashboard();
   renderPlan();
   renderTrainingPlan();
