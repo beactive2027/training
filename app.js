@@ -292,7 +292,7 @@ function openExercise(id) {
 
     <div class="prescription">
       <span><b>Serie:</b> do ustalenia</span>
-      <span><b>Powtórzenia:</b> </span>
+      <span><b>Powtórzenia:</b>8-12</span>
     </div>
 
    
