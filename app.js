@@ -29,7 +29,7 @@ const exercises = [
     category: "Całe ciało",
     description: "Około 3 minuty lekkich, kontrolowanych ruchów z gumą oporową.",
     sets: 1, reps: "3 min", duration: "3 min",
-    equipment: "Guma oporowa", mediaUrl: "", mediaType: "image",
+    equipment: "Guma oporowa", mediaUrl: "guma-warmup.png", mediaType: "image",
     steps: [
       "Przygotuj lekką gumę oporową.",
       "Wykonuj spokojne, kontrolowane ruchy ramion z gumą.",
