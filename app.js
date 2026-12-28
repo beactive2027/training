@@ -292,13 +292,11 @@ function openExercise(id) {
 
     <div class="prescription">
       <span><b>Serie:</b> do ustalenia</span>
-      <span><b>Powtórzenia:</b> według zaleceń medycznych</span>
+      <span><b>Powtórzenia:</b> </span>
     </div>
 
-    <p class="description" style="margin-top:12px">
-      Nie rozpoczynaj tego ćwiczenia bez potwierdzenia, że jest odpowiednie
-      po przebytym zawale i założeniu stentu.
-    </p>
+   
+    
 
     <h3>Zapisz swój wynik</h3>
 
