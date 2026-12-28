@@ -98,6 +98,26 @@ const exercises = [
       "Powoli wróć do pozycji początkowej."
     ]
   },
+   
+  {
+    id: "bicep-curls",
+    name: "Uginanie ramion z hantlami",
+    category: "Barki i ramiona",
+    description: "Kontrolowane uginanie ramion z lekkimi hantlami.",
+    sets: 2,
+    reps: "8–12",
+    equipment: "Lekkie hantle",
+    mediaUrl: "",
+    mediaType: "image",
+    steps: [
+      "Stań lub usiądź w wygodnej, stabilnej pozycji.",
+      "Trzymaj lekkie hantle w dłoniach, ramiona blisko tułowia.",
+      "Powoli ugnij łokcie, unosząc hantle w kierunku barków.",
+      "Nie wykonuj gwałtownych ruchów ani nie kołysz tułowiem.",
+      "Powoli opuść hantle do pozycji początkowej."
+    ]
+  },
+
   {
     id: "general-cooldown",
     name: "Schłodzenie i kontrolowany oddech",
